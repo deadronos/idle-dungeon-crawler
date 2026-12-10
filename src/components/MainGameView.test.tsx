@@ -52,12 +52,14 @@ describe('MainGameView', () => {
     const autoadvanceToggle = screen.getByRole('button', { name: /push deeper automatically/i });
 
     expect(autofightToggle).toHaveAttribute('aria-pressed', 'false');
+    expect(autofightToggle).toHaveTextContent(/off/i);
     expect(autoadvanceToggle).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText(/manual control enabled/i)).toBeInTheDocument();
 
     await user.click(autofightToggle);
 
     expect(autofightToggle).toHaveAttribute('aria-pressed', 'true');
+    expect(autofightToggle).toHaveTextContent(/on/i);
     expect(screen.getByText(/run will stop after this floor/i)).toBeInTheDocument();
 
     await user.click(autoadvanceToggle);

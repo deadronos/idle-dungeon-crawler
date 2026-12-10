@@ -15,26 +15,28 @@ export const SecondaryStatsPanel: React.FC<{
 }> = ({ hero, buildState }) => {
     return (
         <div className="space-y-5">
-            <section className="space-y-2">
-                <SectionHeader>Derived Stats</SectionHeader>
-                <StatRow label="Accuracy" value={formatUiStat(hero.accuracyRating)} />
-                <StatRow label="Evasion" value={formatUiStat(hero.evasionRating)} />
-                <StatRow label="Parry" value={formatUiStat(hero.parryRating)} />
-                <StatRow
-                    label="Crit Chance"
-                    value={formatRatioPercent(hero.critChance, 1)}
-                />
-                <StatRow
-                    label="Crit Damage"
-                    value={formatRatioPercent(hero.critDamage)}
-                />
-                <StatRow label="Armor Pen" value={formatUiStat(hero.armorPenetration)} />
-                <StatRow label="Elemental Pen" value={formatUiStat(hero.elementalPenetration)} />
-                <StatRow label="Tenacity" value={formatUiStat(hero.tenacity)} />
+            <section className="space-y-2.5">
+                <SectionHeader tone="subtle">Derived Stats</SectionHeader>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <StatRow label="Accuracy" value={formatUiStat(hero.accuracyRating)} />
+                    <StatRow label="Evasion" value={formatUiStat(hero.evasionRating)} />
+                    <StatRow label="Parry" value={formatUiStat(hero.parryRating)} />
+                    <StatRow
+                        label="Crit Chance"
+                        value={formatRatioPercent(hero.critChance, 1)}
+                    />
+                    <StatRow
+                        label="Crit Damage"
+                        value={formatRatioPercent(hero.critDamage)}
+                    />
+                    <StatRow label="Armor Pen" value={formatUiStat(hero.armorPenetration)} />
+                    <StatRow label="Elemental Pen" value={formatUiStat(hero.elementalPenetration)} />
+                    <StatRow label="Tenacity" value={formatUiStat(hero.tenacity)} />
+                </div>
             </section>
 
-            <section className="space-y-2">
-                <SectionHeader>Combat Ratings</SectionHeader>
+            <section className="space-y-2.5">
+                <SectionHeader tone="subtle">Combat Ratings</SectionHeader>
                 <RatingGrid
                     items={getCombatRatingStatItems(hero, buildState, {
                         shortLabels: true,
@@ -43,8 +45,8 @@ export const SecondaryStatsPanel: React.FC<{
                 />
             </section>
 
-            <section className="space-y-2">
-                <SectionHeader>Resistances</SectionHeader>
+            <section className="space-y-2.5">
+                <SectionHeader tone="subtle">Resistances</SectionHeader>
                 <RatingGrid
                     items={getResistanceStatItems(hero, { shortLabels: true })}
                     columns={3}

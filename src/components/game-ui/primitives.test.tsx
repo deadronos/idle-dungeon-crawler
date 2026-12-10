@@ -82,7 +82,7 @@ describe("game UI primitives", () => {
             </div>,
         );
 
-        expect(screen.getByText("Lv 5")).toHaveClass("rounded-full", "border", "text-amber-200");
+        expect(screen.getByText("Lv 5")).toHaveClass("rounded-full", "border", "text-amber-200", "whitespace-nowrap", "tabular-nums");
         expect(screen.getByText("RGN")).toHaveClass("rounded-full", "border", "text-emerald-100");
         expect(screen.getByText("BRN")).toHaveClass("rounded-full", "border", "text-red-100");
     });
@@ -115,8 +115,8 @@ describe("game UI primitives", () => {
         );
 
         expect(screen.getByText("Gold")).toBeInTheDocument();
-        expect(screen.getByText("120")).toBeInTheDocument();
-        expect(screen.getByText("Lv 2")).toHaveClass("text-amber-400");
+        expect(screen.getByText("120")).toHaveClass("tabular-nums");
+        expect(screen.getByText("Lv 2")).toHaveClass("text-amber-400", "whitespace-nowrap", "tabular-nums");
 
         const upgradeButton = screen.getByRole("button", { name: "Upgrade" });
         expect(upgradeButton).toHaveAttribute("type", "button");
@@ -171,9 +171,9 @@ describe("game UI primitives", () => {
         );
 
         expect(screen.getByText("Armor")).toBeInTheDocument();
-        expect(screen.getByText("42")).toBeInTheDocument();
+        expect(screen.getByText("42")).toHaveClass("tabular-nums");
         expect(screen.getByText("POW")).toBeInTheDocument();
-        expect(screen.getByText("75 / 100")).toBeInTheDocument();
+        expect(screen.getByText("75 / 100")).toHaveClass("tabular-nums");
 
         const fill = container.querySelector(".bg-emerald-500");
         expect(fill).toHaveStyle({ width: "100%" });

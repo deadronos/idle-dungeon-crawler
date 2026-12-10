@@ -34,9 +34,9 @@ export const TalentsPanel: React.FC<{
     const totalRankCapacity = getTotalTalentRankCapacity(heroClass);
 
     return (
-        <div className="space-y-3">
-            <div className="flex items-center justify-between">
-                <SectionHeader as="span">
+        <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/70">
+                <SectionHeader as="span" tone="subtle" className="tabular-nums">
                     {spentRanks}/{totalRankCapacity} ranks
                 </SectionHeader>
                 <BadgeChip tone="violet-soft" size="lg">
@@ -44,7 +44,7 @@ export const TalentsPanel: React.FC<{
                 </BadgeChip>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
                 {availableTalents.map((talent) => {
                     const currentRank = getTalentRankForHero(hero.id, talent.id, talentProgression);
                     const maxRank = talent.maxRank ?? 3;
@@ -54,26 +54,30 @@ export const TalentsPanel: React.FC<{
                         <SubCard
                             key={talent.id}
                             tone={isUnlocked ? "unlocked" : "dark"}
-                            className="p-3"
+                            className="p-3.5"
                         >
-                            <div className="flex items-start justify-between gap-2">
+                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         <p className="text-sm font-bold text-slate-100">{talent.name}</p>
-                                        <BadgeChip tone="neutral" size="sm">
+                                        <BadgeChip tone={isMaxed ? "emerald" : "neutral"} size="sm">
                                             Rank {currentRank}/{maxRank}
                                         </BadgeChip>
                                     </div>
-                                    <p className="mt-0.5 text-xs text-slate-400">
+                                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
                                         {talent.description}
                                     </p>
                                 </div>
                                 <ActionButton
                                     size="sm"
-                                    variant={isUnlocked ? "secondary" : "upgrade"}
+                                    variant={isMaxed ? "secondary" : talentPoints > 0 ? "upgrade" : "secondary"}
                                     disabled={isMaxed || talentPoints <= 0}
                                     onClick={() => unlockTalent(hero.id, talent.id)}
-                                    className="shrink-0"
+                                    className={
+                                        isMaxed
+                                            ? "shrink-0 border-emerald-400/40 bg-emerald-500/15 text-emerald-200 disabled:opacity-90"
+                                            : "shrink-0"
+                                    }
                                 >
                                     {isMaxed ? "Maxed" : currentRank === 0 ? "Learn" : "Upgrade"}
                                 </ActionButton>
@@ -84,10 +88,13 @@ export const TalentsPanel: React.FC<{
             </div>
 
             {buildProfile.passive && (
-                <p className="pt-1 text-[10px] text-slate-500">
-                    <span className="font-bold text-slate-400">Passive:</span>{" "}
-                    {buildProfile.passive.name} — {buildProfile.passive.description}
-                </p>
+                <SubCard tone="dark" className="px-3.5 py-2.5">
+                    <p className="text-xs leading-relaxed text-slate-400">
+                        <span className="font-bold uppercase tracking-wider text-slate-300">Passive:</span>{" "}
+                        <span className="font-semibold text-slate-200">{buildProfile.passive.name}</span> —{" "}
+                        {buildProfile.passive.description}
+                    </p>
+                </SubCard>
             )}
         </div>
     );

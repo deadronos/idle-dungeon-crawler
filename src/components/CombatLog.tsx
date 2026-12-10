@@ -93,9 +93,9 @@ export const CombatLog: React.FC<CombatLogProps> = ({ className }) => {
             <div
               key={`${msg}-${i}`}
               className={cn(
-                'text-[11px] sm:text-[12px] font-mono px-2 py-1 rounded',
+                'text-[11px] sm:text-xs font-mono tabular-nums px-2.5 py-1 rounded-md leading-snug',
                 ENTRY_OPACITY_CLASSES[Math.min(i, ENTRY_OPACITY_CLASSES.length - 1)],
-                isNotable ? 'border border-amber-300/20 bg-amber-500/10 text-amber-100' : 'text-slate-300',
+                isNotable ? 'border border-amber-300/25 bg-amber-500/10 text-amber-100' : 'text-slate-300',
               )}
             >
               {msg}

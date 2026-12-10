@@ -4,17 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap tabular-nums transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
         outline:
-          "border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-slate-50 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
+          "border-slate-700 bg-slate-900/90 text-slate-200 hover:bg-slate-800 hover:border-slate-500 hover:text-slate-50 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
         secondary:
-          "bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-slate-50 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
+          "border-slate-600/70 bg-slate-800 text-slate-200 hover:bg-slate-700 hover:text-slate-50 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
         ghost:
-          "hover:bg-slate-800 hover:text-slate-50 text-slate-400 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
+          "hover:bg-slate-800/80 hover:text-slate-50 text-slate-400 aria-expanded:bg-slate-800 aria-expanded:text-slate-50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
@@ -22,26 +22,26 @@ const buttonVariants = cva(
         // Pill-shaped button used for navigation tabs and save/export actions.
         // Active/selected state is driven by aria-pressed.
         nav:
-          "rounded-full border-slate-600 bg-slate-900/70 text-slate-100 font-bold uppercase tracking-[0.2em] " +
-          "hover:bg-slate-800 hover:text-slate-50 " +
-          "aria-pressed:bg-indigo-600 aria-pressed:border-indigo-500 aria-pressed:text-white aria-pressed:hover:bg-indigo-500",
+          "rounded-full border-slate-600/80 bg-slate-900/75 text-slate-200 font-bold uppercase tracking-[0.14em] sm:tracking-[0.2em] " +
+          "hover:bg-slate-800 hover:border-slate-500 hover:text-slate-50 " +
+          "aria-pressed:bg-indigo-600 aria-pressed:border-indigo-400/80 aria-pressed:text-white aria-pressed:shadow-[0_0_18px_rgba(99,102,241,0.35)] aria-pressed:hover:bg-indigo-500",
         // Amber primary call-to-action (e.g. "Start Journey").
         cta:
-          "bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold tracking-widest uppercase " +
-          "shadow-[0_0_15px_rgba(245,158,11,0.5)] hover:shadow-[0_0_20px_rgba(245,158,11,0.6)]",
+          "bg-amber-500 hover:bg-amber-400 text-amber-950 font-black tracking-widest uppercase " +
+          "shadow-[0_0_15px_rgba(245,158,11,0.5)] hover:shadow-[0_0_22px_rgba(245,158,11,0.65)]",
         // Thick-bordered vertical card for hero class selection.
         // Selected state is driven by aria-pressed.
         "hero-card":
-          "border-2 border-slate-700 bg-slate-800/50 hover:bg-slate-800 aria-pressed:border-amber-400 aria-pressed:bg-amber-400/10",
+          "border-2 border-slate-700/80 bg-slate-800/50 hover:bg-slate-800/80 hover:border-slate-500 aria-pressed:border-amber-400 aria-pressed:bg-amber-400/10 aria-pressed:shadow-[0_0_20px_rgba(251,191,36,0.2)]",
         // Fuchsia-themed button for soul/prestige upgrade actions.
         prestige:
-          "border-fuchsia-800 bg-transparent text-fuchsia-300 hover:bg-fuchsia-950 hover:border-fuchsia-700 uppercase font-black tracking-wider text-xs",
+          "border-fuchsia-500/60 bg-fuchsia-950/50 text-fuchsia-100 hover:bg-fuchsia-900/65 hover:border-fuchsia-400 hover:text-white disabled:border-fuchsia-900/40 disabled:bg-transparent disabled:text-fuchsia-300/60 uppercase font-black tracking-wider text-xs",
         // Primary upgrade action button (gold-spending, e.g. Battle Drills, Recruit).
         upgrade:
-          "bg-slate-700 text-slate-50 border-slate-600 hover:bg-slate-600 hover:text-white font-bold uppercase tracking-wider",
+          "border-amber-400/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25 hover:border-amber-300/70 hover:text-white disabled:border-slate-700/60 disabled:bg-slate-800/60 disabled:text-slate-400 font-bold uppercase tracking-wider",
         // Secondary upgrade action button (e.g. Fortification, Party Slots).
         "upgrade-secondary":
-          "bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-slate-50 font-bold uppercase tracking-wider",
+          "border-slate-600/80 bg-slate-700/85 text-slate-100 hover:bg-slate-600/90 hover:border-slate-500 hover:text-white disabled:border-slate-800 disabled:bg-slate-900/60 disabled:text-slate-400 font-bold uppercase tracking-wider",
       },
       size: {
         default:

@@ -78,17 +78,17 @@ export const ShopView: React.FC = () => {
 
     return (
         <DungeonBackdrop variant="shop">
-            <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1.1fr_1.4fr] gap-6 items-start">
+            <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_1.45fr] gap-6 items-start">
                 <GamePanel tone="glass">
-                    <CardHeader>
-                        <CardTitle className="text-slate-100 text-2xl font-black uppercase tracking-[0.2em]">
+                    <CardHeader className="pb-2 border-b border-slate-800/70">
+                        <CardTitle className="text-slate-100 text-xl sm:text-2xl font-black uppercase tracking-[0.2em]">
                             Adventure Stats
                         </CardTitle>
-                        <p className="text-sm text-slate-400">
+                        <p className="text-xs sm:text-sm text-slate-400">
                             A snapshot of your current run and lifetime progress.
                         </p>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-sm text-slate-300">
+                    <CardContent className="space-y-2.5 text-sm text-slate-300 pt-1">
                         {adventureStats.map((stat) => (
                             <MetricRow
                                 key={stat.id}
@@ -103,10 +103,20 @@ export const ShopView: React.FC = () => {
                     </CardContent>
                 </GamePanel>
 
-                <Tabs defaultValue="training" className="w-full max-w-150 shrink-0">
-                    <TabsList className="grid w-full grid-cols-2 bg-slate-900 border border-slate-700/50 h-12">
-                        <TabsTrigger value="training" className="data-[state=active]:bg-slate-700 font-bold uppercase tracking-wider text-xs">Sanctum Upgrades</TabsTrigger>
-                        <TabsTrigger value="prestige" className="data-[state=active]:bg-fuchsia-950 data-[state=active]:text-fuchsia-300 font-bold uppercase tracking-wider text-xs text-slate-400">Altar of Souls</TabsTrigger>
+                <Tabs defaultValue="training" className="w-full shrink-0">
+                    <TabsList className="grid w-full grid-cols-2 !h-11 rounded-xl border border-slate-700/60 bg-slate-900/90 p-1">
+                        <TabsTrigger
+                            value="training"
+                            className="cursor-pointer rounded-lg border border-transparent font-bold uppercase tracking-wider text-xs text-slate-400 hover:text-slate-100 data-active:!border-slate-500/40 data-active:!bg-slate-700/95 data-active:!text-slate-50"
+                        >
+                            Sanctum Upgrades
+                        </TabsTrigger>
+                        <TabsTrigger
+                            value="prestige"
+                            className="cursor-pointer rounded-lg border border-transparent font-bold uppercase tracking-wider text-xs text-slate-400 hover:text-fuchsia-200 data-active:!border-fuchsia-500/40 data-active:!bg-fuchsia-950/85 data-active:!text-fuchsia-200"
+                        >
+                            Altar of Souls
+                        </TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="training" className="m-0 border-none outline-none">

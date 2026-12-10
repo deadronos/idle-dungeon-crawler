@@ -24,7 +24,7 @@ export const EntityTooltip = ({
     <div
         id={tooltipId}
         role="tooltip"
-        className="absolute z-30 pointer-events-none w-[min(19rem,calc(100%-0.5rem))] opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-y-full group-hover:opacity-100 group-focus-within:translate-y-full group-focus-within:opacity-100 rounded-xl border border-slate-600/90 bg-slate-950/97 px-3 py-2.5 text-[10px] text-slate-200 shadow-2xl shadow-black/60 -bottom-1 left-1/2 -translate-x-1/2 translate-y-[calc(100%+0.25rem)]"
+        className="absolute z-50 pointer-events-none w-[min(18rem,calc(100%-0.25rem))] opacity-0 transition-[opacity,transform] duration-150 group-hover:translate-y-full group-hover:opacity-100 group-focus-within:translate-y-full group-focus-within:opacity-100 rounded-xl border border-slate-600/90 bg-slate-950/97 px-3 py-2.5 text-[10px] text-slate-200 text-left shadow-2xl shadow-black/75 -bottom-1 left-1/2 -translate-x-1/2 translate-y-[calc(100%+0.25rem)]"
     >
         <div className="space-y-2">
             <div>
@@ -118,7 +118,7 @@ export const EntityTooltip = ({
                                     {getStatusEffectName(statusEffect.key)}
                                 </dt>
                                 <dd
-                                    className={`font-mono font-bold ${statusEffect.polarity === "buff" ? "text-emerald-100" : "text-slate-50"}`}
+                                    className={`font-mono font-bold tabular-nums ${statusEffect.polarity === "buff" ? "text-emerald-100" : "text-slate-50"}`}
                                 >
                                     {statusEffect.stacks > 1
                                         ? `x${statusEffect.stacks}`
