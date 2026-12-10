@@ -1,6 +1,11 @@
 import { createRecruitHero, type HeroClass } from "./entity";
 import { prependCombatMessages } from "./combatLog";
-import { canUnlockPartySlot, getNextPartySlotUnlock, getRecruitCost as calculateRecruitCost } from "./partyProgression";
+import {
+    canUnlockPartySlot,
+    getNextPartySlotUnlock,
+    getRecruitCost as calculateRecruitCost,
+    getRetirementHeroSoulReward,
+} from "./partyProgression";
 import { synchronizeEquipmentProgression, synchronizeTalentProgression } from "./heroBuilds";
 import { buildRecalculatedProgressionState, findHeroById } from "./progressionRules.shared";
 import type { GameState } from "./store/types";
@@ -50,7 +55,7 @@ export const getRetireHeroState = (state: GameState, heroId: string): Partial<Ga
     }
 
     const heroIndex = state.party.findIndex((h) => h.id === heroId);
-    const heroSoulsAwarded = Math.floor(hero.level / 5) * 10;
+    const heroSoulsAwarded = getRetirementHeroSoulReward(hero.level);
     const party = [...state.party];
     party.splice(heroIndex, 1);
     const talentProgression = synchronizeTalentProgression(party, state.talentProgression);
@@ -73,4 +78,4 @@ export const getRetireHeroState = (state: GameState, heroId: string): Partial<Ga
     };
 };
 
-export const getRetirementHeroSoulReward = (heroLevel: number) => Math.floor(heroLevel / 5) * 10;
+export { getRetirementHeroSoulReward };

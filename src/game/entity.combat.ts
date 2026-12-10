@@ -16,11 +16,13 @@ import {
 } from "./entity.types";
 import {
   BASE_STATS,
-  DERIVED_STAT_MULTIPLIERS,
-  RATING_ATTRIBUTE_MULTIPLIERS,
   CRIT_CONFIG,
+  DERIVED_STAT_MULTIPLIERS,
+  ENEMY_SCALING_CONFIG,
+  META_UPGRADE_CONFIG,
+  RATING_ATTRIBUTE_MULTIPLIERS,
   RESISTANCE_CONFIG,
-} from "./engine/combatFormulas";
+} from "./config/balanceConfig";
 
 // Re-export formulas for backward compatibility
 export { DERIVED_STAT_MULTIPLIERS as STAT_MULTS };
@@ -94,7 +96,7 @@ export const getBaseAttributes = (entityClass: EntityClass): Attributes => {
     return cloneAttributes(getHeroClassTemplate(entityClass).baseAttributes);
   }
 
-  return { vit: 5, str: 5, dex: 5, int: 5, wis: 5 };
+  return { ...ENEMY_SCALING_CONFIG.MONSTER_BASE_ATTRIBUTES };
 };
 
 export const getExpRequirement = (level: number): Decimal => {
@@ -245,8 +247,8 @@ export const applyMetaUpgrades = (entity: Entity, upgrades: MetaUpgrades = BASE_
     return entity;
   }
 
-  const damageMultiplier = 1 + (upgrades.training * 0.1);
-  const armorMultiplier = 1 + (upgrades.fortification * 0.1);
+  const damageMultiplier = 1 + (upgrades.training * META_UPGRADE_CONFIG.TRAINING.bonusPerLevel);
+  const armorMultiplier = 1 + (upgrades.fortification * META_UPGRADE_CONFIG.FORTIFICATION.bonusPerLevel);
 
   entity.physicalDamage = entity.physicalDamage.times(damageMultiplier);
   entity.magicDamage = entity.magicDamage.times(damageMultiplier);

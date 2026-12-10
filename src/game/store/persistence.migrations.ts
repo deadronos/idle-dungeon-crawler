@@ -13,6 +13,18 @@ import {
     sanitizeTalentProgression,
 } from "./persistence.validation";
 
+/**
+ * Ordered list of save schema migrations where index `v` upgrades a save
+ * from version `v` to `v + 1`.
+ *
+ * - v0 -> v1: wraps legacy unversioned raw state into the v1 envelope
+ * - v1 -> v2: sanitizes party/enemies combat fields, resets transient combatEvents,
+ *             and backfills talentProgression and equipmentProgression
+ * - v2 -> v3: converts legacy equipmentProgression definition-ID arrays into item instances
+ * - v3 -> v4: converts legacy unlockedTalentIdsByHeroId arrays into rank-1 talent maps
+ * - v4 -> v5: rescales saved hero XP progress ratios onto the current XP curve
+ * - v5 -> v6: initializes regional progression fields from legacy floor progress
+ */
 export const SAVE_MIGRATIONS = [
     ((state) => ({ ...state })) satisfies SaveMigration,
     ((state) => ({
@@ -54,6 +66,10 @@ export const normalizeSaveEnvelope = (value: unknown): SaveEnvelope => {
     if (hasOwn(value, "state")) {
         if (!isRecord(value.state)) {
             throw new Error("Save file is missing required game-state data.");
+        }
+
+        if (hasOwn(value, "version") && value.version !== undefined && typeof value.version !== "number") {
+            throw new Error("Save file version is invalid.");
         }
 
         return {

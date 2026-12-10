@@ -1,6 +1,7 @@
 import type Decimal from "decimal.js";
 import type { StateCreator } from "zustand";
 
+import { EQUIPMENT_PROGRESSION_CONFIG } from "../config/balanceConfig";
 import type { Entity, HeroClass, MetaUpgrades, StatusEffectKey } from "../entity";
 import type { EquipmentSlot } from "../heroBuilds";
 import type { PartySlotUnlock } from "../partyProgression";
@@ -75,7 +76,7 @@ export const createEmptyEquipmentProgressionState = (): EquipmentProgressionStat
     equippedItemInstanceIdsByHeroId: {},
     highestUnlockedEquipmentTier: 1,
     inventoryCapacityLevel: 0,
-    inventoryCapacity: 12,
+    inventoryCapacity: EQUIPMENT_PROGRESSION_CONFIG.STARTING_INVENTORY_CAPACITY,
     nextInstanceSequence: 1,
 });
 

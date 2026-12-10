@@ -1,4 +1,5 @@
 import type { HeroCombatRating } from "../classTemplates";
+import { TALENT_PROGRESSION_CONFIG } from "../config/balanceConfig";
 import type { Entity, HeroClass } from "../entity";
 import type { EquipmentItemInstance, EquipmentProgressionState, TalentProgressionState } from "../store/types";
 
@@ -92,7 +93,7 @@ export const BUILD_EFFECT_KEYS: Array<keyof Omit<HeroBuildEffects, "ratingBonuse
     "resourceOnTakeDamageBonus",
     "maxResourceFlatBonus",
 ];
-export const DEFAULT_TALENT_MAX_RANK = 3;
+export const DEFAULT_TALENT_MAX_RANK = TALENT_PROGRESSION_CONFIG.DEFAULT_MAX_RANK;
 
 export const createEmptyEffects = (): HeroBuildProfile["effects"] => ({
     ratingBonuses: {},

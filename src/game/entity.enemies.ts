@@ -1,3 +1,4 @@
+import { ENCOUNTER_CONFIG, ENEMY_SCALING_CONFIG } from "./config/balanceConfig";
 import type { CombatRatings } from "./entity.types";
 import { ENEMY_ELEMENTS, type Attributes, type EnemyArchetype, type EnemyElement, type Entity } from "./entity.types";
 
@@ -5,64 +6,32 @@ const OFFENSIVE_ENEMY_ARCHETYPES: Array<Exclude<EnemyArchetype, "Support" | "Bos
 const capitalizeLabel = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export const applyEnemyArchetypeBias = (attributes: Attributes, archetype: EnemyArchetype): Attributes => {
-    switch (archetype) {
-        case "Bruiser":
-            return {
-                vit: attributes.vit * 1.45,
-                str: attributes.str * 1.25,
-                dex: attributes.dex * 0.75,
-                int: attributes.int * 0.7,
-                wis: attributes.wis * 0.85,
-            };
-        case "Skirmisher":
-            return {
-                vit: attributes.vit * 0.85,
-                str: attributes.str * 0.9,
-                dex: attributes.dex * 1.45,
-                int: attributes.int * 0.8,
-                wis: attributes.wis * 1.05,
-            };
-        case "Caster":
-            return {
-                vit: attributes.vit * 0.9,
-                str: attributes.str * 0.65,
-                dex: attributes.dex * 0.95,
-                int: attributes.int * 1.45,
-                wis: attributes.wis * 1.25,
-            };
-        case "Support":
-            return {
-                vit: attributes.vit,
-                str: attributes.str * 0.65,
-                dex: attributes.dex * 0.95,
-                int: attributes.int * 1.25,
-                wis: attributes.wis * 1.45,
-            };
-        case "Boss":
-            return {
-                vit: attributes.vit * 1.25,
-                str: attributes.str * 1.15,
-                dex: attributes.dex * 1.2,
-                int: attributes.int * 1.2,
-                wis: attributes.wis * 1.2,
-            };
-        default:
-            return attributes;
+    const multipliers = ENEMY_SCALING_CONFIG.ARCHETYPE_ATTRIBUTE_MULTIPLIERS[archetype];
+    if (!multipliers) {
+        return attributes;
     }
+
+    return {
+        vit: attributes.vit * multipliers.vit,
+        str: attributes.str * multipliers.str,
+        dex: attributes.dex * multipliers.dex,
+        int: attributes.int * multipliers.int,
+        wis: attributes.wis * multipliers.wis,
+    };
 };
 
 export const isBossArchetype = (archetype?: EnemyArchetype | null) => archetype === "Boss";
 
 export const getEnemyArchetypePoolForFloor = (floor: number): EnemyArchetype[] => {
-    if (floor % 10 === 0) {
+    if (floor % ENCOUNTER_CONFIG.BOSS_FLOOR_INTERVAL === 0) {
         return ["Boss"];
     }
 
-    if (floor >= 11) {
+    if (floor >= ENEMY_SCALING_CONFIG.ARCHETYPE_UNLOCK_FLOORS.SUPPORT_MIN_FLOOR) {
         return ["Bruiser", "Skirmisher", "Caster", "Support"];
     }
 
-    if (floor >= 5) {
+    if (floor >= ENEMY_SCALING_CONFIG.ARCHETYPE_UNLOCK_FLOORS.CASTER_MIN_FLOOR) {
         return ["Bruiser", "Skirmisher", "Caster"];
     }
 
@@ -70,16 +39,18 @@ export const getEnemyArchetypePoolForFloor = (floor: number): EnemyArchetype[] =
 };
 
 export const getEncounterArchetypes = (floor: number, encounterSize: number): EnemyArchetype[] => {
-    if (floor % 10 === 0) {
+    if (floor % ENCOUNTER_CONFIG.BOSS_FLOOR_INTERVAL === 0) {
         return ["Boss"];
     }
 
     const archetypes: EnemyArchetype[] = Array.from({ length: encounterSize }, (_, index) => {
-        const offensivePool = floor >= 5 ? OFFENSIVE_ENEMY_ARCHETYPES : OFFENSIVE_ENEMY_ARCHETYPES.slice(0, 2);
+        const offensivePool = floor >= ENEMY_SCALING_CONFIG.ARCHETYPE_UNLOCK_FLOORS.CASTER_MIN_FLOOR
+            ? OFFENSIVE_ENEMY_ARCHETYPES
+            : OFFENSIVE_ENEMY_ARCHETYPES.slice(0, 2);
         return offensivePool[(floor + index) % offensivePool.length];
     });
 
-    if (floor >= 11 && encounterSize >= 2 && floor % 2 === 1) {
+    if (floor >= ENEMY_SCALING_CONFIG.ARCHETYPE_UNLOCK_FLOORS.SUPPORT_MIN_FLOOR && encounterSize >= 2 && floor % 2 === 1) {
         archetypes[encounterSize - 1] = "Support";
     }
 
@@ -119,18 +90,10 @@ export const inferEnemyArchetype = (entity: Pick<Entity, "isEnemy" | "enemyArche
 };
 
 export const getEnemyCombatRatingBiases = (entity: Pick<Entity, "isEnemy" | "enemyArchetype" | "name">): Partial<CombatRatings> => {
-    switch (inferEnemyArchetype(entity)) {
-        case "Bruiser":
-            return { power: 3, guard: 5 };
-        case "Skirmisher":
-            return { precision: 5, haste: 5, crit: 4 };
-        case "Caster":
-            return { spellPower: 5, resolve: 2, potency: 4 };
-        case "Support":
-            return { spellPower: 3, resolve: 5, potency: 3 };
-        case "Boss":
-            return { power: 4, spellPower: 4, precision: 3, haste: 3, guard: 4, resolve: 4, potency: 4, crit: 3 };
-        default:
-            return {};
+    const archetype = inferEnemyArchetype(entity);
+    if (!archetype) {
+        return {};
     }
+
+    return ENEMY_SCALING_CONFIG.ARCHETYPE_RATING_BIASES[archetype] ?? {};
 };
