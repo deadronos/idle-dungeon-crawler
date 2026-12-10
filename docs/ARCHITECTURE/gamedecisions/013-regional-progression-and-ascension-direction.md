@@ -95,4 +95,4 @@ This record suggests two major follow-up tracks after the current first-region b
    * now specified in [015 - Regional Progression Architecture](015-regional-progression-architecture.md)
 2. **Ascension meta-progression design**
    * define how Ascension interacts with Hero Souls, scaling, resets, and future-region unlocks
-   * tracked in issue `#100`
+   * now specified in [016 - Ascension Meta-Progression](016-ascension-meta-progression.md) (issue `#100`)
