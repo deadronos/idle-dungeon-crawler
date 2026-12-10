@@ -32,6 +32,8 @@ We use a format inspired by Architecture Decision Records (ADRs) to document sig
 - [001 - Web Stack](technicaldecisions/001-web-stack.md)
 - [002 - State Management Evolution](technicaldecisions/002-state-management-evolution.md)
 - [003 - Code Quality and Performance Improvements](technicaldecisions/003-code-quality-improvements.md)
+- [016 - Regional Progression Implementation](technicaldecisions/016-regional-progression-implementation.md)
+- [017 - Domain Boundaries, Config Ownership, and Save Migration Contract](technicaldecisions/017-domain-boundaries-and-config-ownership.md)
 
 ## Decision Record Format
 

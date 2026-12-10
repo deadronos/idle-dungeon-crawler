@@ -1,5 +1,6 @@
 import Decimal from "decimal.js";
 
+import { PARTY_PROGRESSION_CONFIG, PRESTIGE_CONFIG } from "./config/balanceConfig";
 import { HERO_CLASSES } from "./entity";
 import type { HeroClass } from "./entity";
 
@@ -9,23 +10,13 @@ export interface PartySlotUnlock {
     cost: number;
 }
 
-export const MAX_PARTY_SIZE = 5;
+export const MAX_PARTY_SIZE = PARTY_PROGRESSION_CONFIG.MAX_PARTY_SIZE;
 
 export const RECRUITABLE_CLASSES: HeroClass[] = HERO_CLASSES;
 
-export const PARTY_SLOT_UNLOCKS: PartySlotUnlock[] = [
-    { capacity: 2, milestoneFloor: 3, cost: 60 },
-    { capacity: 3, milestoneFloor: 8, cost: 180 },
-    { capacity: 4, milestoneFloor: 18, cost: 500 },
-    { capacity: 5, milestoneFloor: 28, cost: 1200 },
-];
+export const PARTY_SLOT_UNLOCKS: PartySlotUnlock[] = PARTY_PROGRESSION_CONFIG.SLOT_UNLOCKS.map((unlock) => ({ ...unlock }));
 
-const RECRUIT_COSTS_BY_PARTY_SIZE: Record<number, number> = {
-    1: 30,
-    2: 90,
-    3: 220,
-    4: 550,
-};
+const RECRUIT_COSTS_BY_PARTY_SIZE: Record<number, number> = PARTY_PROGRESSION_CONFIG.RECRUIT_COSTS_BY_PARTY_SIZE;
 
 export const getNextPartySlotUnlock = (partyCapacity: number): PartySlotUnlock | null => {
     return PARTY_SLOT_UNLOCKS.find((unlock) => unlock.capacity === partyCapacity + 1) ?? null;
@@ -44,3 +35,6 @@ export const canUnlockPartySlot = (partyCapacity: number, highestFloorCleared: n
     const nextUnlock = getNextPartySlotUnlock(partyCapacity);
     return nextUnlock ? highestFloorCleared >= nextUnlock.milestoneFloor : false;
 };
+
+export const getRetirementHeroSoulReward = (heroLevel: number): number =>
+    Math.floor(heroLevel / PRESTIGE_CONFIG.RETIREMENT_LEVEL_STEP) * PRESTIGE_CONFIG.RETIREMENT_SOULS_PER_STEP;

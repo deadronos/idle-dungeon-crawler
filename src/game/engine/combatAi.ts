@@ -1,20 +1,23 @@
 import Decimal from "decimal.js";
 
 import { getHeroClassTemplate } from "../classTemplates";
+import { ENEMY_AI_CONFIG } from "../config/balanceConfig";
 import { type SecureRandomSource } from "../../utils/random";
 import { inferEnemyArchetype, type DamageElement, type EnemyArchetype, type Entity } from "../entity";
 import { getHeroBuildProfile, type HeroBuildState } from "../heroBuilds";
 
-const BRUISER_DAMAGE_MULTIPLIER = 1.35;
-const SKIRMISHER_CRIT_BONUS = 0.1;
-const CASTER_DAMAGE_MULTIPLIER = 1.15;
-const SUPPORT_HEAL_THRESHOLD = 0.6;
-const SUPPORT_HEAL_MULTIPLIER = 1.5;
-const SUPPORT_GUARD_REDUCTION = 0.35;
-const SUPPORT_HEX_DAMAGE_MULTIPLIER = 0.8;
-const BOSS_PHASE_SWITCH_THRESHOLD = 0.6;
-const BOSS_MELEE_DAMAGE_MULTIPLIER = 1.4;
-const BOSS_SPELL_DAMAGE_MULTIPLIER = 1.25;
+const {
+    BRUISER_DAMAGE_MULTIPLIER,
+    SKIRMISHER_CRIT_BONUS,
+    CASTER_DAMAGE_MULTIPLIER,
+    SUPPORT_HEAL_THRESHOLD,
+    SUPPORT_HEAL_MULTIPLIER,
+    SUPPORT_GUARD_REDUCTION,
+    SUPPORT_HEX_DAMAGE_MULTIPLIER,
+    BOSS_PHASE_SWITCH_THRESHOLD,
+    BOSS_MELEE_DAMAGE_MULTIPLIER,
+    BOSS_SPELL_DAMAGE_MULTIPLIER,
+} = ENEMY_AI_CONFIG;
 
 export type DeliveryType = "melee" | "ranged" | "spell";
 

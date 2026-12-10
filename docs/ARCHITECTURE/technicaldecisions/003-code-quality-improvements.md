@@ -151,3 +151,7 @@ All 250 tests pass, including:
 - Consider memoizing other expensive calculations (turn resolution, damage calculation)
 - Extend build analysis to include equipment synergies
 - Add performance benchmarks to CI pipeline
+
+## Follow-Up
+
+- [017 - Domain Boundaries, Config Ownership, and Save Migration Contract](017-domain-boundaries-and-config-ownership.md) centralizes all combat and progression tuning constants under `src/game/config/`, clarifies module ownership across engine/progression/persistence boundaries, and formalizes the `v0 -> v6` save migration contract.

@@ -1,7 +1,7 @@
 import type { HeroBuildState } from "../heroBuilds";
 import type { GameState } from "../store/types";
 
-import { cloneEntity } from "./encounter";
+import { cloneEntity } from "./entityHydration";
 
 export type ImmediateSimulationOutcome = "running" | "paused" | "victory" | "party-wipe";
 

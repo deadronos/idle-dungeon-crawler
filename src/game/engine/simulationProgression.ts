@@ -1,5 +1,3 @@
-import Decimal from "decimal.js";
-
 import { type SecureRandomSource } from "../../utils/random";
 import { prependCombatMessages } from "../combatLog";
 import { getHeroClassTemplate } from "../classTemplates";
@@ -8,7 +6,7 @@ import { getExpRequirement, isHeroClass, recalculateEntity, type Entity } from "
 import { formatEquipmentTierRank, getHighestUnlockedEquipmentTier, grantVictoryLoot } from "../equipmentProgression";
 import { getEquipmentDefinition } from "../heroBuilds";
 import { getNextPartySlotUnlock } from "../partyProgression";
-import { getInsightXpMultiplier } from "../progressionMath";
+import { calculateEnemyDefeatRewards } from "../progressionMath";
 import type { GameState } from "../store/types";
 import { getPostVictoryFloorReplayState, getPostVictoryFloorTransitionState } from "./encounter";
 
@@ -99,10 +97,11 @@ export const applyEnemyDefeatRewards = ({
         return;
     }
 
-    const baseExp = new Decimal(state.floor).times(10).plus(target.attributes.vit);
-    const xpBonus = getInsightXpMultiplier(state.prestigeUpgrades.xpMultiplier);
-    const experienceReward = baseExp.times(xpBonus).floor();
-    const goldReward = new Decimal(state.floor).times(2).plus(5);
+    const { experienceReward, goldReward } = calculateEnemyDefeatRewards(
+        state.floor,
+        target.attributes.vit,
+        state.prestigeUpgrades.xpMultiplier,
+    );
     state.gold = state.gold.plus(goldReward);
 
     state.party.forEach((hero, index) => {

@@ -1,9 +1,8 @@
+import { SIMULATION_TIMING_CONFIG } from "../config/balanceConfig";
 import type { CombatEvent } from "../store/types";
 
-import { GAME_TICK_RATE } from "./constants";
-
-export const SKILL_BANNER_TICKS = GAME_TICK_RATE;
-export const COMBAT_EVENT_TICKS = Math.round(GAME_TICK_RATE * 1.4);
+export const SKILL_BANNER_TICKS = SIMULATION_TIMING_CONFIG.SKILL_BANNER_TICKS;
+export const COMBAT_EVENT_TICKS = SIMULATION_TIMING_CONFIG.COMBAT_EVENT_TICKS;
 
 let combatEventSequence = 0;
 

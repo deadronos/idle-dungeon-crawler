@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getInsightXpMultiplier, INSIGHT_XP_BONUS_PER_LEVEL } from "./progressionMath";
+import {
+  calculateEnemyDefeatRewards,
+  getInsightXpMultiplier,
+  INSIGHT_XP_BONUS_PER_LEVEL,
+} from "./progressionMath";
 
 describe("progressionMath", () => {
   describe("getInsightXpMultiplier", () => {
@@ -17,6 +21,18 @@ describe("progressionMath", () => {
 
     it("handles negative insight levels correctly", () => {
       expect(getInsightXpMultiplier(-1)).toBe(1 - INSIGHT_XP_BONUS_PER_LEVEL);
+    });
+  });
+
+  describe("calculateEnemyDefeatRewards", () => {
+    it("calculates floor gold and XP with Insight multiplier applied", () => {
+      const baseRewards = calculateEnemyDefeatRewards(5, 15, 0);
+      expect(baseRewards.experienceReward.toNumber()).toBe(65);
+      expect(baseRewards.goldReward.toNumber()).toBe(15);
+
+      const insightRewards = calculateEnemyDefeatRewards(5, 15, 2);
+      expect(insightRewards.experienceReward.toNumber()).toBe(Math.floor(65 * (1 + 2 * INSIGHT_XP_BONUS_PER_LEVEL)));
+      expect(insightRewards.goldReward.toNumber()).toBe(15);
     });
   });
 });

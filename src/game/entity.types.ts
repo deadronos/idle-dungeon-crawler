@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 
 import type { HeroCombatRating } from "./classTemplates";
+import { ENEMY_SCALING_CONFIG, META_UPGRADE_CONFIG } from "./config/balanceConfig";
 
 export type EntityClass = "Warrior" | "Cleric" | "Archer" | "Monster";
 export type HeroClass = Exclude<EntityClass, "Monster">;
@@ -92,10 +93,7 @@ export interface CreateEnemyOptions {
 
 export type CombatRatings = Record<HeroCombatRating, number>;
 
-export const BASE_META_UPGRADES: MetaUpgrades = {
-    training: 0,
-    fortification: 0,
-};
-export const BOSS_VITALITY_MULTIPLIER = 2;
-export const BOSS_STRENGTH_MULTIPLIER = 1.3;
-export const ENEMY_ELEMENTS: EnemyElement[] = ["fire", "water", "earth", "air", "light", "shadow"];
+export const BASE_META_UPGRADES: MetaUpgrades = { ...META_UPGRADE_CONFIG.BASE_LEVELS };
+export const BOSS_VITALITY_MULTIPLIER = ENEMY_SCALING_CONFIG.BOSS_ATTRIBUTE_MULTIPLIERS.vit;
+export const BOSS_STRENGTH_MULTIPLIER = ENEMY_SCALING_CONFIG.BOSS_ATTRIBUTE_MULTIPLIERS.str;
+export const ENEMY_ELEMENTS: EnemyElement[] = [...ENEMY_SCALING_CONFIG.ELEMENTS];

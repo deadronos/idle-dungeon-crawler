@@ -2,12 +2,11 @@ import Decimal from "decimal.js";
 
 import { getHeroClassTemplate } from "./classTemplates";
 export { HERO_CLASSES } from "./classTemplates";
+import { ENCOUNTER_CONFIG, ENEMY_SCALING_CONFIG } from "./config/balanceConfig";
 import { applyEnemyArchetypeBias, getEnemyElementForEncounter } from "./entity.enemies";
 import { getExpRequirement, recalculateEntity } from "./entity.combat";
 import {
     BASE_META_UPGRADES,
-    BOSS_STRENGTH_MULTIPLIER,
-    BOSS_VITALITY_MULTIPLIER,
     type CreateEnemyOptions,
     type Entity,
     type HeroClass,
@@ -128,18 +127,19 @@ export const createEnemy = (level: number, id: string, options: CreateEnemyOptio
     const images = ["/assets/enemy_rat.png", "/assets/enemy_goblin.png", "/assets/enemy_skeleton.png"];
     const names = ["Sewer Rat", "Goblin Trainee", "Skeleton Guard"];
     const idx = (level - 1) % images.length;
-    const isBoss = options.boss ?? (level % 10 === 0);
+    const isBoss = options.boss ?? (level % ENCOUNTER_CONFIG.BOSS_FLOOR_INTERVAL === 0);
     const enemyArchetype = options.archetype ?? (isBoss ? "Boss" : "Bruiser");
     const enemyElement = enemyArchetype === "Caster" || enemyArchetype === "Boss"
         ? (options.element ?? getEnemyElementForEncounter(level))
         : null;
 
+    const { LEVEL_ATTRIBUTES, BOSS_ATTRIBUTE_MULTIPLIERS } = ENEMY_SCALING_CONFIG;
     const baseAttributes = {
-        vit: 5 + (level * 2),
-        str: 5 + (level * 1.5),
-        dex: 5 + (level * 1.5),
-        int: 2 + level,
-        wis: 2 + level,
+        vit: LEVEL_ATTRIBUTES.vitBase + (level * LEVEL_ATTRIBUTES.vitPerLevel),
+        str: LEVEL_ATTRIBUTES.strBase + (level * LEVEL_ATTRIBUTES.strPerLevel),
+        dex: LEVEL_ATTRIBUTES.dexBase + (level * LEVEL_ATTRIBUTES.dexPerLevel),
+        int: LEVEL_ATTRIBUTES.intBase + (level * LEVEL_ATTRIBUTES.intPerLevel),
+        wis: LEVEL_ATTRIBUTES.wisBase + (level * LEVEL_ATTRIBUTES.wisPerLevel),
     };
 
     let enemy: Entity = {
@@ -178,11 +178,11 @@ export const createEnemy = (level: number, id: string, options: CreateEnemyOptio
     };
 
     if (isBoss) {
-        enemy.attributes.vit *= BOSS_VITALITY_MULTIPLIER;
-        enemy.attributes.str *= BOSS_STRENGTH_MULTIPLIER;
-        enemy.attributes.dex *= 1.1;
-        enemy.attributes.int *= 1.15;
-        enemy.attributes.wis *= 1.15;
+        enemy.attributes.vit *= BOSS_ATTRIBUTE_MULTIPLIERS.vit;
+        enemy.attributes.str *= BOSS_ATTRIBUTE_MULTIPLIERS.str;
+        enemy.attributes.dex *= BOSS_ATTRIBUTE_MULTIPLIERS.dex;
+        enemy.attributes.int *= BOSS_ATTRIBUTE_MULTIPLIERS.int;
+        enemy.attributes.wis *= BOSS_ATTRIBUTE_MULTIPLIERS.wis;
         enemy.name = `Boss: ${enemy.name}`;
     }
 

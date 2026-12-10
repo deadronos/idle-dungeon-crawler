@@ -1,22 +1,16 @@
+import {
+    PRESTIGE_BASE_COSTS,
+    PRESTIGE_UPGRADE_NAMES,
+    getPrestigeUpgradeCost,
+} from "./prestigeUpgrades";
 import { buildRecalculatedProgressionState } from "./progressionRules.shared";
 import type { GameState, PrestigeUpgrades } from "./store/types";
 
-export const PRESTIGE_BASE_COSTS: Record<keyof PrestigeUpgrades, number> = {
-    costReducer: 10,
-    hpMultiplier: 15,
-    gameSpeed: 25,
-    xpMultiplier: 10,
+export {
+    PRESTIGE_BASE_COSTS,
+    PRESTIGE_UPGRADE_NAMES,
+    getPrestigeUpgradeCost,
 };
-
-export const PRESTIGE_UPGRADE_NAMES: Record<keyof PrestigeUpgrades, string> = {
-    costReducer: "Greed (Gold Cost Reducer)",
-    hpMultiplier: "Vitality (HP Multiplier)",
-    gameSpeed: "Haste (Game Speed Booster)",
-    xpMultiplier: "Insight (XP Multiplier)",
-};
-
-export const getPrestigeUpgradeCost = (upgradeId: keyof PrestigeUpgrades, currentLevel: number) =>
-    Math.floor(PRESTIGE_BASE_COSTS[upgradeId] * Math.pow(1.5, currentLevel));
 
 export const getPrestigeUpgradePurchaseState = (
     state: GameState,

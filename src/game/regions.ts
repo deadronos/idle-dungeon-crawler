@@ -23,6 +23,8 @@ export interface FloorContext {
   globalFloor?: number;
 }
 
+export const DEFAULT_REGION_ID = "dank cellar";
+
 const REGION_DEFINITIONS: Record<string, RegionDefinition> = {
   "dank cellar": {
     id: "dank cellar",
@@ -49,6 +51,9 @@ const REGION_DEFINITIONS: Record<string, RegionDefinition> = {
     statBandMultiplier: 1.3,
   },
 };
+
+export const isKnownRegionId = (regionId: string): boolean =>
+  Object.prototype.hasOwnProperty.call(REGION_DEFINITIONS, regionId);
 
 export const getRegionDefinition = (regionId: string): RegionDefinition => {
   const def = REGION_DEFINITIONS[regionId];
