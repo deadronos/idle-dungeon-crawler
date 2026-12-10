@@ -405,7 +405,6 @@ export const resolveCombatTurn = ({
 
     entity.actionProgress += getActionProgressPerTick(entity, prestigeUpgrades, buildState);
     const heroTemplate = getHeroTemplateForEntity(entity);
-    const heroBuildProfile = getHeroBuildProfile(entity, buildState);
 
     if (heroTemplate) {
         let regen = 0;
@@ -433,6 +432,7 @@ export const resolveCombatTurn = ({
     const livingAllies = allies.filter((ally) => ally.currentHp.gt(0));
 
     if (!entity.isEnemy && heroTemplate?.actionPackage.id === "cleric") {
+        const heroBuildProfile = getHeroBuildProfile(entity, buildState);
         if (handleHeroTurn(entity, livingAllies, heroTemplate, heroBuildProfile, setActiveSkill, queueCombatEvent, queueStatusEvent, addLogMessage)) {
             return true;
         }

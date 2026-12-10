@@ -9,6 +9,8 @@ let equipmentOwnerCache = new WeakMap<Record<string, string[]>, Map<string, stri
 let inventoryCache = new WeakMap<EquipmentItemInstance[], ResolvedEquipmentItem[]>();
 let equipmentInstanceCache = new WeakMap<EquipmentItemInstance[], Map<string, EquipmentItemInstance | null>>();
 let equippedSlotCache = new WeakMap<Record<string, string[]>, Map<string, Map<EquipmentSlot, ResolvedEquipmentItem | null>>>();
+let heroEquippedItemsCache = new WeakMap<EquipmentItemInstance[], WeakMap<string[], Map<HeroClass, ResolvedEquipmentItem[]>>>();
+const EMPTY_EQUIPPED_ITEMS: ResolvedEquipmentItem[] = [];
 const isResolvedEquipmentItem = (item: ResolvedEquipmentItem | null): item is ResolvedEquipmentItem => Boolean(item);
 const isEquipmentItemInstance = (item: EquipmentItemInstance | null): item is EquipmentItemInstance => Boolean(item);
 
@@ -17,6 +19,7 @@ export const __resetEquipmentMemoizationCaches = () => {
     inventoryCache = new WeakMap();
     equipmentInstanceCache = new WeakMap();
     equippedSlotCache = new WeakMap();
+    heroEquippedItemsCache = new WeakMap();
 };
 
 export const getEquipmentInstance = (itemId: string, equipmentProgression: EquipmentProgressionState) => {
@@ -88,16 +91,44 @@ export const getHeroEquippedItems = (
     equipmentProgression: EquipmentProgressionState,
 ) => {
     if (!isHeroEligibleForEquipment(hero)) {
-        return [];
+        return EMPTY_EQUIPPED_ITEMS;
     }
-    const heroClass = hero.class;
 
-    return getHeroEquippedItemIds(hero.id, equipmentProgression)
+    const equippedIds = equipmentProgression.equippedItemInstanceIdsByHeroId[hero.id];
+    if (!equippedIds || equippedIds.length === 0) {
+        return EMPTY_EQUIPPED_ITEMS;
+    }
+
+    const heroClass = hero.class;
+    const inventoryItems = equipmentProgression.inventoryItems;
+
+    let byEquippedIds = heroEquippedItemsCache.get(inventoryItems);
+    if (!byEquippedIds) {
+        byEquippedIds = new WeakMap();
+        heroEquippedItemsCache.set(inventoryItems, byEquippedIds);
+    }
+
+    let byClass = byEquippedIds.get(equippedIds);
+    if (!byClass) {
+        byClass = new Map<HeroClass, ResolvedEquipmentItem[]>();
+        byEquippedIds.set(equippedIds, byClass);
+    }
+
+    const cached = byClass.get(heroClass);
+    if (cached) {
+        return cached;
+    }
+
+    const resolved = equippedIds
         .map((itemId) => getEquipmentInstance(itemId, equipmentProgression))
         .filter(isEquipmentItemInstance)
         .map((item) => resolveEquipmentItem(item))
         .filter(isResolvedEquipmentItem)
         .filter((item) => canHeroEquipItem(heroClass, item));
+
+    const result = resolved.length > 0 ? resolved : EMPTY_EQUIPPED_ITEMS;
+    byClass.set(heroClass, result);
+    return result;
 };
 
 export const getEquippedItemForSlot = (

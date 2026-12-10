@@ -10,6 +10,7 @@ import {
     createInitialGameState,
     createSequenceRandomSource,
     GAME_TICK_MS,
+    MAX_SIMULATION_STEPS_PER_CALL,
     getEffectiveCritMultiplier,
     getEncounterSize,
     getActionProgressPerTick,
@@ -1557,5 +1558,68 @@ describe("simulation engine", () => {
         expect(nextState.gold.eq(0)).toBe(true);
         expect(nextState.party[0].currentHp.eq(nextState.party[0].maxHp)).toBe(true);
         expect(nextState.combatLog[0]).toMatch(/wiped out/i);
+    });
+
+    it("returns unchanged state for non-positive or non-finite deltaMs and matches sequential ticks across multi-step batches", () => {
+        const warrior = createHero("hero_1", "Brom", "Warrior");
+        warrior.actionProgress = 0;
+        const enemy = createEnemy(1, "enemy_1");
+        enemy.actionProgress = 0;
+
+        const baseState = createInitialGameState({
+            party: [warrior],
+            enemies: [enemy],
+            combatLog: [],
+        });
+
+        expect(stepSimulationState(baseState, 0)).toBe(baseState);
+        expect(stepSimulationState(baseState, -50)).toBe(baseState);
+        expect(stepSimulationState(baseState, Number.NaN)).toBe(baseState);
+
+        const batched = stepSimulationState(
+            baseState,
+            GAME_TICK_MS * 5,
+            createSequenceRandomSource(0.25, 0.25, 0.25, 0.25, 0.25),
+            false,
+        );
+
+        let sequential = baseState;
+        const seqRandom = createSequenceRandomSource(0.25, 0.25, 0.25, 0.25, 0.25);
+        for (let i = 0; i < 5; i += 1) {
+            sequential = simulateTick(sequential, seqRandom, false).state;
+        }
+
+        expect(batched.party[0].actionProgress).toBeCloseTo(sequential.party[0].actionProgress);
+        expect(batched.party[0].currentHp.toString()).toBe(sequential.party[0].currentHp.toString());
+        expect(batched.enemies[0].currentHp.toString()).toBe(sequential.enemies[0].currentHp.toString());
+        expect(batched.combatLog).toEqual(sequential.combatLog);
+    });
+
+    it("bounds stepSimulationState catch-up steps under massive deltaMs", () => {
+        const warrior = createHero("hero_1", "Brom", "Warrior");
+        warrior.actionProgress = 0;
+        const enemy = createEnemy(50, "enemy_50");
+        enemy.maxHp = new Decimal(1_000_000_000);
+        enemy.currentHp = new Decimal(1_000_000_000);
+        enemy.physicalDamage = new Decimal(0);
+        enemy.magicDamage = new Decimal(0);
+
+        const hugeState = createInitialGameState({
+            floor: 50,
+            party: [warrior],
+            enemies: [enemy],
+            combatLog: [],
+        });
+
+        const capped = stepSimulationState(hugeState, GAME_TICK_MS * 100_000, createSequenceRandomSource(0), true);
+        const exactCap = stepSimulationState(
+            hugeState,
+            GAME_TICK_MS * MAX_SIMULATION_STEPS_PER_CALL,
+            createSequenceRandomSource(0),
+            true,
+        );
+
+        expect(capped.enemies[0].currentHp.toString()).toBe(exactCap.enemies[0].currentHp.toString());
+        expect(capped.party[0].actionProgress).toBeCloseTo(exactCap.party[0].actionProgress);
     });
 });

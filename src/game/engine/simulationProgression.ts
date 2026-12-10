@@ -104,6 +104,8 @@ export const applyEnemyDefeatRewards = ({
     );
     state.gold = state.gold.plus(goldReward);
 
+    let clonedTalentProgression = false;
+
     state.party.forEach((hero, index) => {
         if (hero.currentHp.lte(0)) {
             return;
@@ -112,6 +114,7 @@ export const applyEnemyDefeatRewards = ({
         state.party[index] = { ...hero, exp: hero.exp.plus(experienceReward) };
 
         let nextHero = state.party[index];
+        let clonedAttributes = false;
         while (nextHero.exp.gte(nextHero.expToNext)) {
             const earnedPointsBefore = isHeroClass(nextHero.class)
                 ? getEarnedTalentPointTotal(nextHero.class, nextHero.level)
@@ -119,6 +122,10 @@ export const applyEnemyDefeatRewards = ({
             nextHero.exp = nextHero.exp.minus(nextHero.expToNext);
             nextHero.level += 1;
             nextHero.expToNext = getExpRequirement(nextHero.level);
+            if (!clonedAttributes) {
+                nextHero.attributes = { ...nextHero.attributes };
+                clonedAttributes = true;
+            }
             const heroTemplate = getHeroClassTemplate(nextHero.class);
             nextHero.attributes.str += heroTemplate.growth.str;
             nextHero.attributes.vit += heroTemplate.growth.vit;
@@ -131,6 +138,14 @@ export const applyEnemyDefeatRewards = ({
             const gainedTalentPoints = Math.max(0, earnedPointsAfter - earnedPointsBefore);
 
             if (gainedTalentPoints > 0) {
+                if (!clonedTalentProgression) {
+                    state.talentProgression = {
+                        talentRanksByHeroId: state.talentProgression.talentRanksByHeroId,
+                        talentPointsByHeroId: { ...state.talentProgression.talentPointsByHeroId },
+                    };
+                    buildState.talentProgression = state.talentProgression;
+                    clonedTalentProgression = true;
+                }
                 state.talentProgression.talentPointsByHeroId[nextHero.id] =
                     (state.talentProgression.talentPointsByHeroId[nextHero.id] ?? 0) + gainedTalentPoints;
                 addLogMessage(`${nextHero.name} gained ${gainedTalentPoints} talent point${gainedTalentPoints === 1 ? "" : "s"}!`);

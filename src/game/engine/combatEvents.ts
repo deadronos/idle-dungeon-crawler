@@ -16,6 +16,10 @@ export const createCombatEvent = (event: Omit<CombatEvent, "id">): CombatEvent =
 };
 
 export const decrementCombatEvents = (events: CombatEvent[]) => {
+    if (events.length === 0) {
+        return events;
+    }
+
     return events
         .map((event) => ({ ...event, ttlTicks: event.ttlTicks - 1 }))
         .filter((event) => event.ttlTicks > 0);

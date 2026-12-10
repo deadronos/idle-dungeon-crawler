@@ -426,4 +426,66 @@ describe("createGameStore", () => {
         expect(store.getState().activeSection).toBe("shop");
         expect(store.getState().floor).toBe(1);
     });
+
+    it("preserves unchanged slice references on quiet ATB ticks and skips no-op updates", () => {
+        const party = createStarterParty("Ayla", "Warrior");
+        party[0].actionProgress = 0;
+        const enemy = createEnemy(1, "enemy_1");
+        enemy.actionProgress = 0;
+
+        const store = createGameStore({
+            party,
+            enemies: [enemy],
+            combatLog: ["Entered floor 1."],
+            combatEvents: [],
+            gold: new Decimal(0),
+        });
+
+        const before = store.getState();
+        store.getState().stepSimulation();
+        const afterQuietTick = store.getState();
+
+        expect(afterQuietTick.party[0].actionProgress).toBeGreaterThan(0);
+        expect(afterQuietTick.combatLog).toBe(before.combatLog);
+        expect(afterQuietTick.combatEvents).toBe(before.combatEvents);
+        expect(afterQuietTick.talentProgression).toBe(before.talentProgression);
+        expect(afterQuietTick.equipmentProgression).toBe(before.equipmentProgression);
+        expect(afterQuietTick.metaUpgrades).toBe(before.metaUpgrades);
+
+        // Pausing, rejecting unaffordable upgrades, and redundant tab clicks should not notify subscribers
+        store.getState().toggleAutoFight();
+
+        let notifications = 0;
+        const unsubscribe = store.subscribe(() => {
+            notifications += 1;
+        });
+
+        store.getState().stepSimulation();
+        store.getState().stepSimulation(0);
+        store.getState().buyTrainingUpgrade();
+        store.getState().setActiveSection("dungeon");
+
+        expect(notifications).toBe(0);
+        unsubscribe();
+    });
+
+    it("treats stepSimulation as a no-op before a party is created", () => {
+        const store = createGameStore({
+            party: [],
+            enemies: [],
+            combatLog: [],
+        });
+
+        let notifications = 0;
+        const unsubscribe = store.subscribe(() => {
+            notifications += 1;
+        });
+
+        store.getState().stepSimulation();
+
+        expect(notifications).toBe(0);
+        expect(store.getState().enemies).toEqual([]);
+        expect(store.getState().combatLog).toEqual([]);
+        unsubscribe();
+    });
 });

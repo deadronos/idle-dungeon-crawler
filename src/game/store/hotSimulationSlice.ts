@@ -6,9 +6,32 @@ import {
     getPartyWipeState,
     stepSimulationState,
 } from "../engine/simulation";
-import { selectProgressionState } from "./progressionSlice";
-import { selectRegionState } from "./regionSlice";
-import type { GameState, GameStateCreator, HotSimulationActions, HotSimulationSlice } from "./types";
+import { getImmediateSimulationOutcome, hasPendingSimulationVisuals } from "../engine/simulationDraft";
+import type { GameState, GameStateCreator, GameStore, HotSimulationActions, HotSimulationSlice } from "./types";
+
+const toGameState = (state: GameStore): GameState => ({
+    party: state.party,
+    enemies: state.enemies,
+    gold: state.gold,
+    floor: state.floor,
+    autoFight: state.autoFight,
+    autoAdvance: state.autoAdvance,
+    combatLog: state.combatLog,
+    combatEvents: state.combatEvents,
+    metaUpgrades: state.metaUpgrades,
+    partyCapacity: state.partyCapacity,
+    maxPartySize: state.maxPartySize,
+    highestFloorCleared: state.highestFloorCleared,
+    heroSouls: state.heroSouls,
+    prestigeUpgrades: state.prestigeUpgrades,
+    talentProgression: state.talentProgression,
+    equipmentProgression: state.equipmentProgression,
+    currentRegionId: state.currentRegionId,
+    currentRegionFloor: state.currentRegionFloor,
+    regionProgress: state.regionProgress,
+    highestRegionFloorCleared: state.highestRegionFloorCleared,
+    activeSection: state.activeSection,
+});
 
 export const selectHotSimulationState = (state: GameState): HotSimulationSlice => ({
     party: state.party,
@@ -56,14 +79,28 @@ export const createHotSimulationSlice = (
             set((state) => getPartyWipeState(state));
         },
         stepSimulation: (deltaMs = GAME_TICK_MS) => {
-            const state: GameState = {
-                ...selectHotSimulationState(get()),
-                ...selectProgressionState(get()),
-                ...selectRegionState(get()),
-                activeSection: get().activeSection,
-            };
+            if (!Number.isFinite(deltaMs) || deltaMs <= 0) {
+                return;
+            }
+
+            const storeState = get();
+            if (storeState.party.length === 0) {
+                return;
+            }
+
             const silent = deltaMs > GAME_TICK_MS * 10;
-            set(stepSimulationState(state, deltaMs, undefined, silent));
+            const immediateOutcome = getImmediateSimulationOutcome(storeState);
+            if (immediateOutcome === "paused" && (silent || !hasPendingSimulationVisuals(storeState))) {
+                return;
+            }
+
+            const state = toGameState(storeState);
+            const nextState = stepSimulationState(state, deltaMs, undefined, silent);
+            if (nextState === state) {
+                return;
+            }
+
+            set(nextState);
         },
     });
 };

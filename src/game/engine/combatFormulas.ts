@@ -14,6 +14,9 @@ import {
   TENACITY_CONFIG,
 } from "../config/balanceConfig";
 
+const DECIMAL_ONE = new Decimal(1);
+const DECIMAL_HUNDRED = new Decimal(100);
+
 /**
  * Combat Formulas - Centralized location for all combat calculations
  *
@@ -153,9 +156,9 @@ export const applyPhysicalMitigation = (
   const reduction = calculatePenetrationReduction(armorPenetration);
   const effectiveArmor = armor.times(1 - reduction);
   const mitigatedDamage = rawDamage
-    .times(100)
-    .div(new Decimal(100).plus(effectiveArmor.times(ARMOR_CONFIG.MITIGATION_SCALE)));
-  return Decimal.max(1, mitigatedDamage);
+    .times(DECIMAL_HUNDRED)
+    .div(DECIMAL_HUNDRED.plus(effectiveArmor.times(ARMOR_CONFIG.MITIGATION_SCALE)));
+  return Decimal.max(DECIMAL_ONE, mitigatedDamage);
 };
 
 /**
@@ -168,7 +171,7 @@ export const applyElementalMitigation = (
 ): Decimal => {
   const reduction = calculatePenetrationReduction(elementalPenetration);
   const effectiveResistance = resistance * (1 - reduction);
-  return Decimal.max(1, rawDamage.times(1 - effectiveResistance));
+  return Decimal.max(DECIMAL_ONE, rawDamage.times(1 - effectiveResistance));
 };
 
 /**

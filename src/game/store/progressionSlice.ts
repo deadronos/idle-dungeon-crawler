@@ -38,20 +38,20 @@ export const createProgressionSlice = (
             return calculateTrainingUpgradeCost(state.metaUpgrades.training, state.prestigeUpgrades.costReducer);
         },
         buyTrainingUpgrade: () => {
-            set((state) => getTrainingUpgradePurchaseState(state) ?? {});
+            set((state) => getTrainingUpgradePurchaseState(state) ?? state);
         },
         getFortificationUpgradeCost: () => {
             const state = get();
             return calculateFortificationUpgradeCost(state.metaUpgrades.fortification, state.prestigeUpgrades.costReducer);
         },
         buyFortificationUpgrade: () => {
-            set((state) => getFortificationUpgradePurchaseState(state) ?? {});
+            set((state) => getFortificationUpgradePurchaseState(state) ?? state);
         },
         getNextPartySlotUnlock: () => {
             return getNextSlotUnlock(get().partyCapacity);
         },
         unlockPartySlot: () => {
-            set((state) => getPartySlotUnlockState(state) ?? {});
+            set((state) => getPartySlotUnlockState(state) ?? state);
         },
         getRecruitCost: () => {
             return calculateRecruitCost(get().party.length);
@@ -60,31 +60,31 @@ export const createProgressionSlice = (
             return getNextInventoryCapacityUpgrade(get().equipmentProgression.inventoryCapacityLevel)?.cost ?? null;
         },
         recruitHero: (heroClass) => {
-            set((state) => getRecruitHeroState(state, heroClass) ?? {});
+            set((state) => getRecruitHeroState(state, heroClass) ?? state);
         },
         retireHero: (heroId: string) => {
-            set((state) => getRetireHeroState(state, heroId) ?? {});
+            set((state) => getRetireHeroState(state, heroId) ?? state);
         },
         unlockTalent: (heroId: string, talentId: string) => {
-            set((state) => getTalentUnlockState(state, heroId, talentId) ?? {});
+            set((state) => getTalentUnlockState(state, heroId, talentId) ?? state);
         },
         equipItem: (heroId: string, itemId: string) => {
-            set((state) => getEquipItemState(state, heroId, itemId) ?? {});
+            set((state) => getEquipItemState(state, heroId, itemId) ?? state);
         },
         unequipItem: (heroId, slot) => {
-            set((state) => getUnequipItemState(state, heroId, slot) ?? {});
+            set((state) => getUnequipItemState(state, heroId, slot) ?? state);
         },
         buyInventoryCapacityUpgrade: () => {
-            set((state) => getInventoryCapacityUpgradePurchaseState(state) ?? {});
+            set((state) => getInventoryCapacityUpgradePurchaseState(state) ?? state);
         },
         sellInventoryItem: (itemInstanceId: string) => {
-            set((state) => getSellInventoryItemState(state, itemInstanceId) ?? {});
+            set((state) => getSellInventoryItemState(state, itemInstanceId) ?? state);
         },
         getPrestigeUpgradeCost: (upgradeId: keyof PrestigeUpgrades) => {
             return getPrestigeUpgradeCost(upgradeId, get().prestigeUpgrades[upgradeId]);
         },
         buyPrestigeUpgrade: (upgradeId: keyof PrestigeUpgrades) => {
-            set((state) => getPrestigeUpgradePurchaseState(state, upgradeId) ?? {});
+            set((state) => getPrestigeUpgradePurchaseState(state, upgradeId) ?? state);
         },
     });
 };

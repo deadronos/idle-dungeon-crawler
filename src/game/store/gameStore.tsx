@@ -1,13 +1,16 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useStore } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import { createStore } from "zustand/vanilla";
 
 import { GAME_TICK_MS, createInitialGameState } from "../engine/simulation";
+import { getImmediateSimulationOutcome, hasPendingSimulationVisuals } from "../engine/simulationDraft";
 import { createHotSimulationSlice, selectHotSimulationState } from "./hotSimulationSlice";
 import { GAME_STATE_AUTOSAVE_MS, getGameStateSnapshot, loadGameStateFromStorage, saveGameStateToStorage } from "./persistence";
 import { createProgressionSlice, selectProgressionState } from "./progressionSlice";
 import { createRegionSlice, selectRegionState } from "./regionSlice";
+import { createSimulationLoopController } from "./simulationLoop";
 import type { GameActions, GameState, GameStore } from "./types";
 import { createUiSlice, selectUiState } from "./uiSlice";
 
@@ -49,11 +52,48 @@ export const GameProvider: React.FC<{ children: ReactNode; initialState?: Partia
     }, [initialState, store]);
 
     useEffect(() => {
+        const canAdvance = () => {
+            const state = store.getState();
+            if (state.party.length === 0) {
+                return false;
+            }
+
+            const immediateOutcome = getImmediateSimulationOutcome(state);
+            return immediateOutcome !== "paused" || hasPendingSimulationVisuals(state);
+        };
+
+        const loop = createSimulationLoopController({
+            tickMs: GAME_TICK_MS,
+            canAdvance,
+            onStep: (deltaMs) => {
+                store.getState().stepSimulation(deltaMs);
+            },
+        });
+
         const intervalId = setInterval(() => {
-            store.getState().stepSimulation(GAME_TICK_MS);
+            loop.advance();
         }, GAME_TICK_MS);
 
-        return () => clearInterval(intervalId);
+        const handleVisibilityChange = () => {
+            if (typeof document === "undefined") {
+                return;
+            }
+
+            if (document.visibilityState === "hidden" || document.visibilityState === "visible") {
+                loop.advance();
+            }
+        };
+
+        if (typeof document !== "undefined") {
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+        }
+
+        return () => {
+            clearInterval(intervalId);
+            if (typeof document !== "undefined") {
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+            }
+        };
     }, [store]);
 
     useEffect(() => {
@@ -83,6 +123,10 @@ export const useGameStoreApi = () => {
 export const useGameStore = <T,>(selector: (state: GameStore) => T) => {
     const store = useGameStoreApi();
     return useStore(store, selector);
+};
+
+export const useGameStoreShallow = <T,>(selector: (state: GameStore) => T) => {
+    return useGameStore(useShallow(selector));
 };
 
 export const useGame = () => {

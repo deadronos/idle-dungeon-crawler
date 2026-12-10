@@ -93,18 +93,31 @@ export const createSequenceRandomSource = (...rolls: number[]): SimulationRandom
     };
 };
 
+export const MAX_SIMULATION_STEPS_PER_CALL = 600;
+
 export const stepSimulationState = (
     state: GameState,
     deltaMs = GAME_TICK_MS,
     randomSource: SimulationRandomSource = defaultRandomSource,
     silent = false,
 ): GameState => {
-    const stepCount = Math.max(1, Math.floor(deltaMs / GAME_TICK_MS));
+    if (!Number.isFinite(deltaMs) || deltaMs <= 0) {
+        return state;
+    }
+
+    const stepCount = Math.min(
+        MAX_SIMULATION_STEPS_PER_CALL,
+        Math.max(1, Math.floor(deltaMs / GAME_TICK_MS)),
+    );
     let nextState = state;
+    let draft: GameState | null = null;
 
     for (let stepIndex = 0; stepIndex < stepCount; stepIndex += 1) {
-        const result = simulateTick(nextState, randomSource, silent);
+        const result = simulateTickInternal(nextState, randomSource, silent, draft !== null);
         nextState = result.state;
+        if (nextState !== state) {
+            draft = nextState;
+        }
 
         if (result.outcome === "party-wipe") {
             return { ...nextState, ...getPartyWipeState(nextState) };
@@ -113,18 +126,27 @@ export const stepSimulationState = (
         if (result.outcome === "victory") {
             return getPostVictorySimulationState(nextState, randomSource);
         }
+
+        if (result.outcome === "paused" && (silent || !hasPendingSimulationVisuals(nextState))) {
+            break;
+        }
     }
 
     return nextState;
 };
 
-export const simulateTick = (state: GameState, randomSource: SimulationRandomSource = defaultRandomSource, silent = false): SimulationResult => {
+const simulateTickInternal = (
+    state: GameState,
+    randomSource: SimulationRandomSource,
+    silent: boolean,
+    reuseDraft: boolean,
+): SimulationResult => {
     const immediateOutcome = getImmediateSimulationOutcome(state);
     if (immediateOutcome !== "running" && (silent || !hasPendingSimulationVisuals(state))) {
         return { state, outcome: immediateOutcome };
     }
 
-    const draft = createSimulationDraft(state);
+    const draft = reuseDraft ? state : createSimulationDraft(state);
     const buildState = createSimulationBuildState(draft);
 
     let anyVisualUpdate = false;
@@ -134,14 +156,24 @@ export const simulateTick = (state: GameState, randomSource: SimulationRandomSou
             logMessages.push(message);
         }
     };
-    const combatEvents: CombatEvent[] = silent ? [] : decrementCombatEvents(draft.combatEvents);
-    if (!silent && draft.combatEvents.length > 0) {
+
+    let hasMutableCombatEvents = false;
+    if (silent) {
+        if (draft.combatEvents.length > 0) {
+            draft.combatEvents = [];
+        }
+    } else if (draft.combatEvents.length > 0) {
+        draft.combatEvents = decrementCombatEvents(draft.combatEvents);
+        hasMutableCombatEvents = true;
         anyVisualUpdate = true;
     }
-    draft.combatEvents = combatEvents;
 
     const queueCombatEvent = (event: Omit<CombatEvent, "id">) => {
         if (!silent) {
+            if (!hasMutableCombatEvents) {
+                draft.combatEvents = [...draft.combatEvents];
+                hasMutableCombatEvents = true;
+            }
             draft.combatEvents.push(createCombatEvent(event));
             anyVisualUpdate = true;
         }
@@ -203,15 +235,15 @@ export const simulateTick = (state: GameState, randomSource: SimulationRandomSou
     let livingEnemies = draft.enemies.filter((enemy) => enemy.currentHp.gt(0));
 
     if (livingHeroes.length === 0) {
-        return { state, outcome: "party-wipe" };
+        return { state: reuseDraft ? draft : state, outcome: "party-wipe" };
     }
 
     if (livingEnemies.length === 0) {
-        return { state: anyVisualUpdate ? draft : state, outcome: "victory" };
+        return { state: reuseDraft || anyVisualUpdate ? draft : state, outcome: "victory" };
     }
 
     if (!draft.autoFight) {
-        return { state: anyVisualUpdate ? draft : state, outcome: "paused" };
+        return { state: reuseDraft || anyVisualUpdate ? draft : state, outcome: "paused" };
     }
 
     draft.party.forEach((hero) => processStatusEffects(hero, queueStatusEvent, addLogMessage, handleDefeat));
@@ -272,3 +304,9 @@ export const simulateTick = (state: GameState, randomSource: SimulationRandomSou
 
     return { state: draft, outcome: "running" };
 };
+
+export const simulateTick = (
+    state: GameState,
+    randomSource: SimulationRandomSource = defaultRandomSource,
+    silent = false,
+): SimulationResult => simulateTickInternal(state, randomSource, silent, false);
