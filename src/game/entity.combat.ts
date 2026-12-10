@@ -1,9 +1,9 @@
 import Decimal from "decimal.js";
 
 import { getHeroClassTemplate, type HeroCombatRating } from "./classTemplates";
-import { getHeroBuildProfile, type HeroBuildState } from "./heroBuilds";
+import { getHeroBuildProfile, type HeroBuildProfile, type HeroBuildState } from "./heroBuilds";
 import { BASE_HERO_EXP_REQUIREMENT, HERO_EXP_GROWTH_RATE } from "./progressionMath";
-import { getEnemyCombatRatingBiases } from "./entity.enemies";
+import { getEnemyCombatRatingBiases, inferEnemyArchetype } from "./entity.enemies";
 import {
   BASE_META_UPGRADES,
   type Attributes,
@@ -34,17 +34,32 @@ export { DERIVED_STAT_MULTIPLIERS as STAT_MULTS };
 class CombatRatingCache {
   private cache: Map<string, CombatRatings> = new Map();
   private maxSize = 1000;
+  private profileIds = new WeakMap<HeroBuildProfile, number>();
+  private nextProfileId = 1;
+
+  getProfileKey(profile: HeroBuildProfile | null): number {
+    if (!profile) {
+      return 0;
+    }
+
+    let id = this.profileIds.get(profile);
+    if (id === undefined) {
+      id = this.nextProfileId;
+      this.nextProfileId += 1;
+      this.profileIds.set(profile, id);
+    }
+    return id;
+  }
 
   generateKey(
-    entityId: string,
     entityClass: EntityClass,
     isEnemy: boolean,
     enemyArchetype: string | undefined,
     attributes: Attributes,
-    buildStateKey: string | undefined,
+    buildProfileKey: number,
   ): string {
     const attrKey = `${attributes.vit},${attributes.str},${attributes.dex},${attributes.int},${attributes.wis}`;
-    return `${entityId}:${entityClass}:${isEnemy ? 1 : 0}:${enemyArchetype || ""}:${attrKey}:${buildStateKey || ""}`;
+    return `${entityClass}:${isEnemy ? 1 : 0}:${enemyArchetype || ""}:${attrKey}:${buildProfileKey}`;
   }
 
   get(key: string): CombatRatings | undefined {
@@ -71,6 +86,8 @@ class CombatRatingCache {
 
   clear(): void {
     this.cache.clear();
+    this.profileIds = new WeakMap();
+    this.nextProfileId = 1;
   }
 }
 
@@ -107,15 +124,14 @@ export const getCombatRatings = (
   entity: Pick<Entity, "id" | "class" | "isEnemy" | "attributes" | "enemyArchetype" | "name">,
   buildState?: HeroBuildState,
 ): CombatRatings => {
-  // Generate cache key
-  const buildStateKey = buildState ? JSON.stringify(buildState) : undefined;
+  const buildProfile = entity.isEnemy ? null : getHeroBuildProfile(entity, buildState);
+  const resolvedArchetype = entity.isEnemy ? inferEnemyArchetype(entity) : undefined;
   const cacheKey = ratingCache.generateKey(
-    entity.id,
     entity.class,
     entity.isEnemy,
-    entity.enemyArchetype,
+    resolvedArchetype,
     entity.attributes,
-    buildStateKey,
+    ratingCache.getProfileKey(buildProfile),
   );
 
   // Check cache
@@ -128,7 +144,7 @@ export const getCombatRatings = (
   const template = isHeroClass(entity.class) ? getHeroClassTemplate(entity.class) : null;
   const physicalSourceAttribute = template?.combatProfile.physicalDamageSourceAttribute ?? "str";
   const physicalSourceMultiplier = template?.combatProfile.physicalDamageSourceMultiplier ?? 1.5;
-  const buildProfile = getHeroBuildProfile(entity, buildState);
+  const resolvedBuildProfile = buildProfile ?? getHeroBuildProfile(entity, buildState);
 
   // Use centralized multipliers for better maintainability
   const multipliers = RATING_ATTRIBUTE_MULTIPLIERS;
@@ -160,7 +176,7 @@ export const getCombatRatings = (
 
   const biasSources: Array<Partial<CombatRatings>> = [
     template?.combatProfile.ratingBiases ?? createEmptyCombatRatings(),
-    buildProfile.effects.ratingBonuses,
+    resolvedBuildProfile.effects.ratingBonuses,
     entity.isEnemy ? getEnemyCombatRatingBiases(entity) : createEmptyCombatRatings(),
   ];
 

@@ -125,17 +125,38 @@ export const getSpentTalentRanksForHero = (heroId: string, talentProgression: Ta
 export const getTalentEffectsForRank = (talent: TalentDefinition, rank: number): HeroBuildEffects =>
     getMergedEffects(talent.effects, scaleBuildEffects(talent.perRankEffects, Math.max(0, rank - 1)));
 
+const EMPTY_UNLOCKED_TALENTS: RankedTalentDefinition[] = [];
+let unlockedTalentsCache = new WeakMap<Record<string, number>, Map<HeroClass, RankedTalentDefinition[]>>();
+
+export const __resetTalentMemoizationCaches = () => {
+    unlockedTalentsCache = new WeakMap();
+};
+
 export const getHeroUnlockedTalents = (
     hero: Pick<Entity, "id" | "class" | "isEnemy">,
     talentProgression: TalentProgressionState,
 ) => {
     if (hero.isEnemy || !isPlayableHeroClass(hero.class)) {
-        return [];
+        return EMPTY_UNLOCKED_TALENTS;
     }
     const heroClass = hero.class;
-    const heroTalentRanks = getHeroTalentRanks(hero.id, talentProgression);
+    const heroTalentRanks = talentProgression.talentRanksByHeroId[hero.id];
+    if (!heroTalentRanks) {
+        return EMPTY_UNLOCKED_TALENTS;
+    }
 
-    return Object.entries(heroTalentRanks)
+    let byClass = unlockedTalentsCache.get(heroTalentRanks);
+    if (!byClass) {
+        byClass = new Map<HeroClass, RankedTalentDefinition[]>();
+        unlockedTalentsCache.set(heroTalentRanks, byClass);
+    }
+
+    const cached = byClass.get(heroClass);
+    if (cached) {
+        return cached;
+    }
+
+    const unlocked = Object.entries(heroTalentRanks)
         .map(([talentId, rank]) => {
             const talent = getTalentDefinition(talentId);
             if (!talent || talent.heroClass !== heroClass || rank <= 0) {
@@ -150,6 +171,10 @@ export const getHeroUnlockedTalents = (
             } satisfies RankedTalentDefinition;
         })
         .filter((talent): talent is RankedTalentDefinition => Boolean(talent));
+
+    const result = unlocked.length > 0 ? unlocked : EMPTY_UNLOCKED_TALENTS;
+    byClass.set(heroClass, result);
+    return result;
 };
 
 export const getEarnedTalentPointTotal = (heroClass: HeroClass, level: number) =>

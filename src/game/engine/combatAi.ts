@@ -40,21 +40,75 @@ export interface SupportAction {
 export const getHpRatio = (entity: Entity) => entity.currentHp.div(entity.maxHp).toNumber();
 
 export const getLowestHpRatioTarget = (entities: Entity[]) => {
-    return [...entities].sort((left, right) => getHpRatio(left) - getHpRatio(right))[0];
+    let best = entities[0];
+    if (!best) {
+        return undefined;
+    }
+
+    let bestRatio = getHpRatio(best);
+    for (let index = 1; index < entities.length; index += 1) {
+        const candidate = entities[index];
+        const candidateRatio = getHpRatio(candidate);
+        if (candidateRatio < bestRatio) {
+            best = candidate;
+            bestRatio = candidateRatio;
+        }
+    }
+
+    return best;
 };
 
 const getHighestCurrentHpTarget = (entities: Entity[]) => {
-    return [...entities].sort((left, right) => right.currentHp.minus(left.currentHp).toNumber())[0];
+    let best = entities[0];
+    if (!best) {
+        return undefined;
+    }
+
+    for (let index = 1; index < entities.length; index += 1) {
+        const candidate = entities[index];
+        if (candidate.currentHp.gt(best.currentHp)) {
+            best = candidate;
+        }
+    }
+
+    return best;
 };
 
 const getLowestCurrentHpTarget = (entities: Entity[]) => {
-    return [...entities].sort((left, right) => left.currentHp.minus(right.currentHp).toNumber())[0];
+    let best = entities[0];
+    if (!best) {
+        return undefined;
+    }
+
+    for (let index = 1; index < entities.length; index += 1) {
+        const candidate = entities[index];
+        if (candidate.currentHp.lt(best.currentHp)) {
+            best = candidate;
+        }
+    }
+
+    return best;
 };
 
 const getThreatRating = (entity: Entity) => entity.physicalDamage.plus(entity.magicDamage).toNumber();
 
 const getHighestThreatTarget = (entities: Entity[]) => {
-    return [...entities].sort((left, right) => getThreatRating(right) - getThreatRating(left))[0];
+    let best = entities[0];
+    if (!best) {
+        return undefined;
+    }
+
+    let bestThreat = getThreatRating(best);
+    for (let index = 1; index < entities.length; index += 1) {
+        const candidate = entities[index];
+        const candidateThreat = getThreatRating(candidate);
+        if (candidateThreat > bestThreat) {
+            best = candidate;
+            bestThreat = candidateThreat;
+        }
+    }
+
+    return best;
 };
 
 const getLowestResistanceTarget = (entities: Entity[], damageElement: DamageElement) => {
@@ -62,7 +116,22 @@ const getLowestResistanceTarget = (entities: Entity[], damageElement: DamageElem
         return getLowestCurrentHpTarget(entities);
     }
 
-    return [...entities].sort((left, right) => left.resistances[damageElement] - right.resistances[damageElement])[0];
+    let best = entities[0];
+    if (!best) {
+        return undefined;
+    }
+
+    let bestResistance = best.resistances[damageElement];
+    for (let index = 1; index < entities.length; index += 1) {
+        const candidate = entities[index];
+        const candidateResistance = candidate.resistances[damageElement];
+        if (candidateResistance < bestResistance) {
+            best = candidate;
+            bestResistance = candidateResistance;
+        }
+    }
+
+    return best;
 };
 
 const getEnemyDamageAction = (entity: Entity, archetype: EnemyArchetype): DamageAction => {

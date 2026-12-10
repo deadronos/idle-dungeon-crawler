@@ -162,4 +162,54 @@ describe("GameProvider integration", () => {
             floor: 1,
         });
     });
+
+    it("catches up deterministically on visibilitychange after background throttling", () => {
+        const party = createStarterParty("Ayla", "Warrior");
+        party[0].actionProgress = 0;
+        const enemy = createEnemy(1, "enemy_1");
+        enemy.actionProgress = -999;
+
+        let hidden = false;
+        const originalVisibilityDescriptor = Object.getOwnPropertyDescriptor(document, "visibilityState");
+        Object.defineProperty(document, "visibilityState", {
+            configurable: true,
+            get: () => (hidden ? "hidden" : "visible"),
+        });
+
+        try {
+            render(
+                <GameProvider
+                    initialState={{
+                        party,
+                        enemies: [enemy],
+                        combatLog: [],
+                    }}
+                >
+                    <CombatProbe />
+                </GameProvider>,
+            );
+
+            // Simulate tab becoming hidden and timers frozen for 600ms
+            hidden = true;
+            act(() => {
+                document.dispatchEvent(new Event("visibilitychange"));
+            });
+
+            act(() => {
+                vi.setSystemTime(Date.now() + 600);
+                hidden = false;
+                document.dispatchEvent(new Event("visibilitychange"));
+            });
+
+            // 600ms / 50ms = 12 ticks of ATB progress caught up immediately on return
+            const progressAfterReturn = Number(screen.getByTestId("warrior-progress").textContent);
+            expect(progressAfterReturn).toBeGreaterThan(20);
+        } finally {
+            if (originalVisibilityDescriptor) {
+                Object.defineProperty(document, "visibilityState", originalVisibilityDescriptor);
+            } else {
+                Reflect.deleteProperty(document, "visibilityState");
+            }
+        }
+    });
 });

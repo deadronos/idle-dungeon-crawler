@@ -5,9 +5,12 @@ export const selectUiState = (state: GameState): UiSlice => ({
 });
 
 export const createUiSlice = (initialState: UiSlice): GameStateCreator<UiSlice & UiActions> => {
-    return (set) => ({
+    return (set, get) => ({
         ...initialState,
         setActiveSection: (section) => {
+            if (get()?.activeSection === section) {
+                return;
+            }
             set({ activeSection: section });
         },
     });
