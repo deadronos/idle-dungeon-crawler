@@ -182,12 +182,20 @@ const ArenaVfxLayer: React.FC<{ vfxCues: ArenaVfxCue[] }> = ({ vfxCues }) => {
 interface ArenaFighterProps {
     entity: Entity;
     index: number;
+    sideCount: number;
     isEnemy: boolean;
     motion: FighterMotionCue | undefined;
     popups: FighterPopupCue[];
 }
 
-const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, motion, popups }) => {
+const ArenaFighter: React.FC<ArenaFighterProps> = ({
+    entity,
+    index,
+    sideCount,
+    isEnemy,
+    motion,
+    popups,
+}) => {
     const isDead = entity.currentHp.lte(0);
     const hpRatio = entity.maxHp.lte(0) ? 0 : entity.currentHp.dividedBy(entity.maxHp).toNumber();
     const hpPercent = ratioToClampedPercent(hpRatio);
@@ -197,6 +205,7 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, mot
     const isHit = motion?.kind === "hit" || motion?.kind === "crit-hit";
     const isCritHit = motion?.kind === "crit-hit";
     const isHealed = motion?.kind === "heal";
+    const compactFormation = sideCount >= 3;
 
     // Subtle formation depth offset without causing layout shift
     const formationShiftClass = isEnemy
@@ -206,6 +215,12 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, mot
         : isFrontline
             ? "translate-x-3"
             : "-translate-x-1";
+
+    const spriteSizeClass = isBoss
+        ? "h-28 w-28 sm:h-36 sm:w-36 drop-shadow-[0_12px_24px_rgba(220,38,38,0.45)]"
+        : compactFormation
+            ? "h-20 w-20 sm:h-24 sm:w-24 drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]"
+            : "h-24 w-24 sm:h-30 sm:w-30 drop-shadow-[0_10px_20px_rgba(0,0,0,0.85)]";
 
     return (
         <div
@@ -217,13 +232,13 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, mot
                 isDead && "opacity-35 grayscale",
             )}
         >
-            {/* Floating combat numbers on the arena */}
-            <div className="pointer-events-none absolute -top-4 left-1/2 z-40">
-                {popups.map((popup) => (
+            {/* Floating combat numbers on the arena — stacked cleanly centered above the unit */}
+            <div className="pointer-events-none absolute -top-6 left-1/2 z-40 flex -translate-x-1/2 flex-col-reverse items-center gap-1">
+                {popups.slice(-2).map((popup) => (
                     <span
                         key={popup.id}
                         className={cn(
-                            "battle-float-number absolute left-0 top-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] tabular-nums shadow-lg",
+                            "battle-float-number whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] tabular-nums shadow-lg",
                             POPUP_TONE_CLASSES[popup.tone],
                         )}
                     >
@@ -263,9 +278,7 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, mot
                     draggable={false}
                     className={cn(
                         "pointer-events-none select-none object-contain transition-[filter] duration-150",
-                        isBoss
-                            ? "h-24 w-24 sm:h-32 sm:w-32 drop-shadow-[0_10px_22px_rgba(220,38,38,0.45)]"
-                            : "h-16 w-16 sm:h-22 sm:w-22 drop-shadow-[0_8px_16px_rgba(0,0,0,0.85)]",
+                        spriteSizeClass,
                         isCritHit && "brightness-150 drop-shadow-[0_0_18px_rgba(251,191,36,0.9)]",
                         isHit && !isCritHit && "brightness-125 drop-shadow-[0_0_14px_rgba(248,113,113,0.85)]",
                     )}
@@ -276,13 +289,13 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({ entity, index, isEnemy, mot
             <div
                 aria-hidden="true"
                 className={cn(
-                    "-mt-1.5 rounded-full bg-black/65 blur-[3px]",
-                    isBoss ? "h-3 w-20 sm:w-24" : "h-2 w-12 sm:w-16",
+                    "-mt-1.5 rounded-full bg-black/70 blur-[3px]",
+                    isBoss ? "h-3 w-24" : compactFormation ? "h-2 w-14 sm:w-16" : "h-2.5 w-16 sm:w-20",
                 )}
             />
 
             {/* Compact micro HP + ATB readiness bars under each sprite */}
-            <div className="mt-1.5 w-14 sm:w-16 space-y-0.5">
+            <div className={cn("mt-1.5 space-y-0.5", compactFormation ? "w-14 sm:w-16" : "w-16 sm:w-20")}>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-950/85 ring-1 ring-white/10">
                     <div
                         className={cn("h-full transition-[width] duration-200 ease-out", getEntityHealthBarColorClass(entity))}
@@ -326,6 +339,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
         );
     }
 
+    const livingEnemyCount = enemies.filter((enemy) => enemy.currentHp.gt(0)).length;
+
     return (
         <div
             key={critShakeKey > 0 ? `shake-${critShakeKey}` : "arena"}
@@ -342,8 +357,8 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 className="pointer-events-none absolute inset-x-4 bottom-8 h-16 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.12)_0%,rgba(15,23,42,0)_72%)]"
             />
 
-            {/* Top bar: subtle motion & demo controls */}
-            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2">
+            {/* Top bar: dedicated slim header separated from combat canvas so popups never overlap */}
+            <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-950/65 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-300">
                     <span
                         className={cn(
@@ -384,20 +399,21 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 </div>
             </div>
 
-            {/* Center battle diorama: Party (left) vs Enemies (right) */}
-            <div className="relative z-10 flex min-h-[140px] flex-1 items-center justify-between gap-4 px-2 py-2 sm:px-4">
+            {/* Center battle diorama: Party (left) vs Enemies (right) with top headroom for floating popups */}
+            <div className="relative z-10 flex min-h-[180px] flex-1 items-center justify-between gap-3 px-2 pt-7 pb-2 sm:px-6">
                 <ArenaVfxLayer vfxCues={vfxCues} />
 
                 {/* Left: Party formation */}
                 <div
                     data-testid="arena-party-formation"
-                    className="relative z-10 flex max-w-[44%] flex-wrap items-end justify-center gap-x-3 gap-y-3 sm:gap-x-4"
+                    className="relative z-10 flex max-w-[46%] flex-wrap items-end justify-center gap-x-2.5 gap-y-8 sm:gap-x-4"
                 >
                     {party.map((hero, index) => (
                         <ArenaFighter
                             key={hero.id}
                             entity={hero}
                             index={index}
+                            sideCount={party.length}
                             isEnemy={false}
                             motion={motionsByEntityId[hero.id]}
                             popups={popups.filter((popup) => popup.targetId === hero.id)}
@@ -408,21 +424,22 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 {/* Subtle center clash divider */}
                 <div
                     aria-hidden="true"
-                    className="pointer-events-none flex flex-col items-center gap-1 opacity-40"
+                    className="pointer-events-none flex flex-col items-center gap-1 opacity-45"
                 >
-                    <Swords className="size-5 text-amber-300/70" />
+                    <Swords className="size-5 text-amber-300/75" />
                 </div>
 
                 {/* Right: Enemy formation */}
                 <div
                     data-testid="arena-enemy-formation"
-                    className="relative z-10 flex max-w-[46%] flex-wrap items-end justify-center gap-x-3 gap-y-3 sm:gap-x-4"
+                    className="relative z-10 flex max-w-[46%] flex-wrap items-end justify-center gap-x-2.5 gap-y-8 sm:gap-x-4"
                 >
                     {enemies.map((enemy, index) => (
                         <ArenaFighter
                             key={enemy.id}
                             entity={enemy}
                             index={index}
+                            sideCount={enemies.length}
                             isEnemy={true}
                             motion={motionsByEntityId[enemy.id]}
                             popups={popups.filter((popup) => popup.targetId === enemy.id)}
@@ -440,6 +457,7 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                 >
                     {primaryEnemy.name}
                     {primaryEnemyLabel ? ` • ${primaryEnemyLabel}` : ""}
+                    {enemies.length > 1 ? ` • ${livingEnemyCount}/${enemies.length} Alive` : ""}
                 </BadgeChip>
             </div>
         </div>

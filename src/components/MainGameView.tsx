@@ -6,7 +6,6 @@ import {
     ActionButton,
     DungeonBackdrop,
     PanelSurface,
-    SectionHeader,
 } from "@/components/game-ui/primitives";
 import { cn } from "@/lib/utils";
 import { getEnemyArchetypeLabel } from "../game/entity";
@@ -18,8 +17,8 @@ import { CombatLog } from "./CombatLog";
 import { EntityRoster } from "./EntityRoster";
 
 const RUN_BEHAVIOR_TOGGLE_STYLES = {
-    green: "border-emerald-400/70 bg-emerald-500/15 text-emerald-100 shadow-[0_0_18px_rgba(16,185,129,0.28)]",
-    amber: "border-amber-400/70 bg-amber-500/15 text-amber-100 shadow-[0_0_18px_rgba(245,158,11,0.25)]",
+    green: "border-emerald-400/70 bg-emerald-500/15 text-emerald-100 shadow-[0_0_14px_rgba(16,185,129,0.22)]",
+    amber: "border-amber-400/70 bg-amber-500/15 text-amber-100 shadow-[0_0_14px_rgba(245,158,11,0.2)]",
     inactive: "border-slate-700/80 bg-slate-900/80 text-slate-300 hover:border-slate-500 hover:bg-slate-800/70",
 } as const;
 
@@ -55,26 +54,23 @@ const RunBehaviorToggle: React.FC<RunBehaviorToggleConfig> = ({
             type="button"
             onClick={onToggle}
             aria-pressed={enabled}
+            title={description}
             className={cn(
-                "flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all",
+                "flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition-all",
                 enabled ? RUN_BEHAVIOR_TOGGLE_STYLES[accent] : RUN_BEHAVIOR_TOGGLE_STYLES.inactive,
             )}
         >
-            <span className="min-w-0">
-                <span className="flex items-center gap-2">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{label}</span>
-                    <span
-                        className={cn(
-                            "rounded-full border px-1.5 py-0.2 text-[9px] font-black uppercase tracking-[0.14em]",
-                            enabled ? RUN_BEHAVIOR_PILL_STYLES[accent] : RUN_BEHAVIOR_PILL_STYLES.inactive,
-                        )}
-                    >
-                        {enabled ? "On" : "Off"}
-                    </span>
-                </span>
-                <span className="mt-0.5 block text-sm font-bold leading-snug">{description}</span>
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] whitespace-nowrap">{label}</span>
+            <span className="sr-only">{description}</span>
+            <span
+                className={cn(
+                    "rounded-full border px-1.5 py-0.2 text-[9px] font-black uppercase tracking-[0.14em]",
+                    enabled ? RUN_BEHAVIOR_PILL_STYLES[accent] : RUN_BEHAVIOR_PILL_STYLES.inactive,
+                )}
+            >
+                {enabled ? "On" : "Off"}
             </span>
-            <Icon className="size-4 shrink-0" />
         </button>
     </>
 );
@@ -126,56 +122,59 @@ export const MainGameView: React.FC = () => {
 
     return (
         <DungeonBackdrop variant="dungeon">
-            <div className="flex w-full h-full min-h-0 p-4 sm:p-6 lg:p-8 gap-4 sm:gap-6 lg:gap-8 justify-between items-stretch flex-wrap lg:flex-nowrap overflow-y-auto lg:overflow-y-hidden">
+            <div className="flex w-full h-full min-h-0 p-3.5 sm:p-5 xl:p-6 gap-4 sm:gap-5 xl:gap-6 justify-between items-stretch flex-wrap lg:flex-nowrap overflow-y-auto lg:overflow-y-hidden">
                 <EntityRoster title="The Party" entities={party} className="order-first lg:order-none" />
 
-                <div className="flex-1 lg:flex-2 min-w-0 w-full lg:w-auto lg:min-w-[320px] min-h-0 flex flex-col items-center relative lg:order-none gap-4 lg:gap-5">
-                    <PanelSurface variant="glass" className="px-4 py-3 lg:px-6 lg:py-4">
-                        <div className="flex items-center justify-between gap-3 text-white">
-                            <ActionButton
-                                variant="nav"
-                                size="icon"
-                                aria-label="Previous floor"
-                                disabled={floor <= 1}
-                                onClick={previousFloor}
-                            >
-                                <ChevronLeft className="size-5" />
-                            </ActionButton>
-                            <div className="text-center min-w-0">
-                                <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.28em] text-amber-300/85 truncate">{regionName}</p>
-                                <p className="text-2xl lg:text-4xl font-black tracking-widest uppercase tabular-nums">Floor {floor}</p>
+                <div className="flex-1 lg:flex-2 min-w-0 w-full lg:w-auto lg:min-w-[360px] min-h-0 flex flex-col items-center relative lg:order-none gap-3.5 lg:gap-4">
+                    {/* Unified Dungeon Command Bar (Floor + Run Behavior) */}
+                    <PanelSurface variant="glass" className="px-3.5 py-2.5 sm:px-4 sm:py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 text-white">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <ActionButton
+                                    variant="nav"
+                                    size="icon"
+                                    aria-label="Previous floor"
+                                    disabled={floor <= 1}
+                                    onClick={previousFloor}
+                                >
+                                    <ChevronLeft className="size-4" />
+                                </ActionButton>
+                                <div className="min-w-0">
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-amber-300/85 truncate leading-none">
+                                        {regionName}
+                                    </p>
+                                    <p className="text-xl sm:text-2xl font-black tracking-wider uppercase tabular-nums leading-tight">
+                                        Floor {floor}
+                                    </p>
+                                </div>
+                                <ActionButton
+                                    variant="nav"
+                                    size="icon"
+                                    aria-label="Next floor"
+                                    onClick={nextFloor}
+                                >
+                                    <ChevronRight className="size-4" />
+                                </ActionButton>
                             </div>
-                            <ActionButton
-                                variant="nav"
-                                size="icon"
-                                aria-label="Next floor"
-                                onClick={nextFloor}
-                            >
-                                <ChevronRight className="size-5" />
-                            </ActionButton>
-                        </div>
-                    </PanelSurface>
 
-                    <PanelSurface variant="solid" className="px-4 py-3.5 lg:px-5 lg:py-4 space-y-3">
-                        <SectionHeader as="p" size="eyebrow" tone="slate">
-                            Run Behavior
-                        </SectionHeader>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {runBehaviorToggles.map((toggle) => (
-                                <RunBehaviorToggle key={toggle.id} {...toggle} />
-                            ))}
+                            <div className="flex flex-wrap items-center gap-2">
+                                {runBehaviorToggles.map((toggle) => (
+                                    <RunBehaviorToggle key={toggle.id} {...toggle} />
+                                ))}
+                            </div>
                         </div>
-                        <p className="text-xs text-slate-300 leading-relaxed">
+
+                        <p className="mt-2 border-t border-white/10 pt-1.5 text-[11px] text-slate-300 leading-snug">
                             {autoFight ? "Party is auto-fighting. " : "Party waits for your command. "}
                             <span className="font-semibold text-amber-300">{runStateLabel}.</span>
                         </p>
                     </PanelSurface>
 
-                    <div className="flex min-h-0 w-full flex-1 flex-col justify-end gap-4 lg:gap-5">
+                    <div className="flex min-h-0 w-full flex-1 flex-col justify-end gap-3.5 lg:gap-4">
                         <PanelSurface
                             variant="stage"
                             data-testid="encounter-stage"
-                            className="flex min-h-[210px] sm:min-h-[240px] lg:min-h-[280px] lg:flex-1 w-full items-center justify-center p-3.5 sm:p-5 lg:p-6"
+                            className="flex min-h-[280px] sm:min-h-[320px] lg:min-h-[340px] lg:flex-1 w-full items-center justify-center p-3 sm:p-4 lg:p-5"
                         >
                             <BattleArena
                                 party={party}

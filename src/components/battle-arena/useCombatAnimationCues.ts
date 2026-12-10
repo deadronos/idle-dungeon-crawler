@@ -114,6 +114,8 @@ export const useCombatAnimationCues = (
             let nextPopup: FighterPopupCue | null = null;
 
             if (kind === "damage" || kind === "crit") {
+                const isCritical = Boolean(isCrit || kind === "crit");
+                const popupText = isCritical && !/^crit\b/i.test(text) ? `CRIT ${text}` : text;
                 if (source) {
                     nextMotions.push({
                         entityId: source.id,
@@ -123,13 +125,13 @@ export const useCombatAnimationCues = (
                 if (target) {
                     nextMotions.push({
                         entityId: target.id,
-                        cue: { cueId: `${id}-tgt`, kind: isCrit || kind === "crit" ? "crit-hit" : "hit" },
+                        cue: { cueId: `${id}-tgt`, kind: isCritical ? "crit-hit" : "hit" },
                     });
                     nextPopup = {
                         id: `${id}-pop`,
                         targetId: target.id,
-                        text,
-                        tone: isCrit || kind === "crit" ? "crit" : "damage",
+                        text: popupText,
+                        tone: isCritical ? "crit" : "damage",
                     };
                 }
 
@@ -140,13 +142,13 @@ export const useCombatAnimationCues = (
                 } else {
                     nextVfx = {
                         id: `${id}-vfx`,
-                        kind: isCrit || kind === "crit" ? "crit-slash" : "slash",
+                        kind: isCritical ? "crit-slash" : "slash",
                         direction,
                         targetId: target?.id,
                     };
                 }
 
-                if (isCrit || kind === "crit") {
+                if (isCritical) {
                     setCritShakeKey((prev) => prev + 1);
                     scheduleTimer(() => setCritShakeKey(0), SHAKE_LIFETIME_MS);
                 }
@@ -285,7 +287,18 @@ export const useCombatAnimationCues = (
             seenEventIdsRef.current = activeIds;
         }
 
-        for (const event of unseenEvents.slice(-4)) {
+        const recentBatch = unseenEvents.slice(-6);
+        const critDamageTargets = new Set(
+            recentBatch
+                .filter((event) => event.kind === "damage" && event.isCrit && event.targetId)
+                .map((event) => event.targetId as string),
+        );
+
+        for (const event of recentBatch) {
+            // Avoid duplicating a standalone "CRIT" pill when the same tick already emitted a crit damage event
+            if (event.kind === "crit" && event.targetId && critDamageTargets.has(event.targetId)) {
+                continue;
+            }
             pushCue({
                 id: event.id,
                 source: event.sourceId ? entityById.get(event.sourceId) : undefined,

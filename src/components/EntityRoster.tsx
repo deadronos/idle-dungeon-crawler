@@ -29,7 +29,7 @@ export function EntityRoster({ title, entities, alignRight, className }: Props) 
         <GamePanel
             tone="roster"
             className={cn(
-                "w-full lg:w-[360px] shrink-0 flex flex-col max-h-[360px] lg:max-h-none lg:h-full min-h-0 overflow-hidden",
+                "w-full lg:w-[296px] xl:w-[320px] shrink-0 flex flex-col max-h-[360px] lg:max-h-none lg:h-full min-h-0 overflow-hidden",
                 alignRight ? "text-right" : "text-left",
                 className,
             )}
