@@ -215,4 +215,32 @@ describe("PartyView", () => {
 
         expect(screen.getByText(/no heroes in your party/i)).toBeInTheDocument();
     });
+
+    it("highlights maxed talents with a distinct maxed state", async () => {
+        const user = userEvent.setup();
+
+        render(
+            <GameProvider
+                initialState={{
+                    party: createStarterParty("Ayla", "Cleric"),
+                    talentProgression: {
+                        talentRanksByHeroId: {
+                            hero_1: {
+                                "cleric-sunfire": 3,
+                            },
+                        },
+                        talentPointsByHeroId: { hero_1: 1 },
+                    },
+                }}
+            >
+                <PartyView />
+            </GameProvider>,
+        );
+
+        await user.click(screen.getByRole("button", { name: /talents/i }));
+
+        const maxedButton = screen.getByRole("button", { name: /^maxed$/i });
+        expect(maxedButton).toBeDisabled();
+        expect(maxedButton).toHaveClass("text-emerald-200");
+    });
 });

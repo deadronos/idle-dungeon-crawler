@@ -64,20 +64,20 @@ export const PrestigeUpgradesPanel: React.FC = () => {
     );
 
     return (
-        <GamePanel tone="prestige" className="w-full max-w-150 mt-4 shrink-0">
-            <CardHeader className="pb-3 border-b border-fuchsia-900/30">
-                <CardTitle className="text-center text-lg font-black uppercase tracking-[0.25em] text-fuchsia-300">
+        <GamePanel tone="prestige" className="w-full mt-3 shrink-0">
+            <CardHeader className="pb-3 border-b border-fuchsia-900/40">
+                <CardTitle className="text-center text-lg font-black uppercase tracking-[0.22em] text-fuchsia-300">
                     Altar of Souls
                 </CardTitle>
-                <p className="text-center text-xs text-slate-400 mt-2">
+                <p className="text-center text-xs text-slate-400 mt-1">
                     Retire heroes to acquire souls and permanently alter the fabric of the dungeon.
                 </p>
-                <div className="flex items-center justify-center gap-2 mt-4 font-black tracking-widest text-fuchsia-400 bg-fuchsia-950/40 p-2 rounded border border-fuchsia-800/50">
-                    <span className="text-lg">{formatNumber(heroSouls)}</span>
+                <div className="flex items-center justify-center gap-2 mt-3 font-black tracking-widest text-fuchsia-300 bg-fuchsia-950/50 px-3 py-2 rounded-lg border border-fuchsia-800/50">
+                    <span className="text-lg tabular-nums text-fuchsia-200">{formatNumber(heroSouls)}</span>
                     <span className="text-xs uppercase text-fuchsia-300/80">Souls Available</span>
                 </div>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
                 {PRESTIGE_UPGRADE_CONFIG.map((upgrade) => {
                     const level = prestigeUpgrades[upgrade.key];
                     const cost = getPrestigeUpgradeCost(upgrade.key);

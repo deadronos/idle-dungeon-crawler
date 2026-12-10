@@ -9,9 +9,9 @@ import type { DisplayStat } from "./viewModels";
 
 const BACKDROP_VARIANTS = {
     dungeon: "flex-2 flex flex-col items-center justify-center relative w-full h-full overflow-hidden",
-    shop: "flex flex-1 items-center justify-center w-full h-full overflow-y-auto p-4 lg:p-8",
-    party: "flex flex-1 w-full h-full overflow-y-auto p-4 lg:p-8",
-    creation: "flex items-center justify-center min-h-screen px-4 py-6",
+    shop: "flex flex-1 items-start lg:items-center justify-center w-full h-full overflow-y-auto p-4 sm:p-6 lg:p-8",
+    party: "flex flex-1 items-start w-full h-full overflow-y-auto p-4 sm:p-6 lg:p-8",
+    creation: "flex items-center justify-center min-h-screen px-4 pt-20 pb-8 sm:py-8",
 } as const;
 
 export const DungeonBackdrop: React.FC<{
@@ -145,7 +145,7 @@ export const BadgeChip: React.FC<{
 }> = ({ children, tone = "neutral", size = "sm", className }) => (
     <span
         className={cn(
-            "rounded-full border font-black uppercase",
+            "inline-flex items-center justify-center whitespace-nowrap tabular-nums rounded-full border font-black uppercase",
             BADGE_CHIP_SIZES[size],
             BADGE_CHIP_TONES[tone],
             className,
@@ -182,18 +182,18 @@ export const UpgradeCard: React.FC<{
     children,
 }) => (
     <SubCard tone={tone} className={cn("p-4 flex flex-col gap-3", className)}>
-        <div className="flex-1 flex items-start justify-between gap-4">
-            <div>
-                <div className={cn("flex items-center gap-2 font-bold text-slate-100", titleClassName)}>
+        <div className="flex-1 flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+                <div className={cn("flex items-center gap-2 font-bold text-slate-100 leading-snug", titleClassName)}>
                     {icon}
-                    {title}
+                    <span>{title}</span>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">{description}</p>
+                <p className="text-xs leading-relaxed text-slate-400 mt-1">{description}</p>
             </div>
             {badge !== undefined ? (
                 <span
                     className={cn(
-                        "text-xs font-black uppercase tracking-wider shrink-0",
+                        "text-xs font-black uppercase tracking-wider shrink-0 whitespace-nowrap tabular-nums",
                         badgeClassName,
                     )}
                 >
@@ -201,7 +201,7 @@ export const UpgradeCard: React.FC<{
                 </span>
             ) : null}
         </div>
-        {children}
+        {children ? <div className="mt-auto space-y-2.5">{children}</div> : null}
     </SubCard>
 );
 
@@ -222,12 +222,12 @@ export const MetricRow: React.FC<{
     valueClassName,
     className,
 }) => (
-    <SubCard tone={tone} className={cn("p-4 flex items-center justify-between", className)}>
-        <div className={cn("flex items-center gap-2 font-bold", labelClassName)}>
+    <SubCard tone={tone} className={cn("px-4 py-3.5 flex items-center justify-between gap-3", className)}>
+        <div className={cn("flex items-center gap-2.5 font-bold min-w-0", labelClassName)}>
             {icon}
-            {label}
+            <span className="truncate">{label}</span>
         </div>
-        <span className={cn("text-lg font-black", valueClassName)}>{value}</span>
+        <span className={cn("text-lg font-black tabular-nums tracking-tight shrink-0", valueClassName)}>{value}</span>
     </SubCard>
 );
 
@@ -245,7 +245,7 @@ export function SegmentedControl<T extends string>({
     return (
         <div
             className={cn(
-                "inline-flex rounded-lg border border-slate-700 bg-slate-900/70 p-1",
+                "inline-flex items-center gap-1 rounded-lg border border-slate-700/80 bg-slate-950/70 p-1",
                 className,
             )}
         >
@@ -258,10 +258,10 @@ export function SegmentedControl<T extends string>({
                         aria-pressed={isActive}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            "px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded transition-colors",
+                            "cursor-pointer px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] rounded-md transition-all",
                             isActive
-                                ? "bg-slate-700 text-slate-100"
-                                : "text-slate-400 hover:text-slate-200",
+                                ? "bg-slate-700/95 text-slate-50 shadow-sm ring-1 ring-white/10"
+                                : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200",
                         )}
                     >
                         {option.label}
@@ -280,25 +280,25 @@ export const StatRow: React.FC<{
 }> = ({ label, value, accent, className }) => (
     <div
         className={cn(
-            "flex items-center justify-between rounded-lg px-3 py-2",
+            "flex items-center justify-between gap-3 rounded-lg px-3 py-2",
             accent
                 ? "border border-slate-600/50 bg-slate-800/70"
                 : "border border-slate-700/30 bg-slate-900/40",
             className,
         )}
     >
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 truncate">
             {label}
         </span>
-        <span className="text-sm font-black text-slate-100">{value}</span>
+        <span className="text-sm font-black tabular-nums text-slate-100 shrink-0">{value}</span>
     </div>
 );
 
 const GRID_COLUMNS = {
     2: "grid-cols-2",
-    3: "grid-cols-3",
-    4: "grid-cols-4",
-    5: "grid-cols-5",
+    3: "grid-cols-2 sm:grid-cols-3",
+    4: "grid-cols-2 sm:grid-cols-4",
+    5: "grid-cols-3 sm:grid-cols-5",
 } as const;
 
 export const RatingGrid: React.FC<{
@@ -312,14 +312,14 @@ export const RatingGrid: React.FC<{
             <div
                 key={item.label}
                 className={cn(
-                    "flex flex-col items-center rounded-xl border border-slate-700/50 bg-slate-800/80 py-2 px-1",
+                    "flex flex-col items-center rounded-xl border border-slate-700/50 bg-slate-800/80 py-2 px-1.5",
                     itemClassName,
                 )}
             >
-                <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">
                     {item.label}
                 </span>
-                <span className="mt-0.5 text-sm font-black text-slate-100">{item.value}</span>
+                <span className="mt-0.5 text-sm font-black tabular-nums text-slate-100">{item.value}</span>
             </div>
         ))}
     </div>
@@ -352,12 +352,12 @@ export const ProgressBar: React.FC<{
         {captionPosition === "top" && (label || value) ? (
             <div
                 className={cn(
-                    "flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500",
+                    "flex justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400",
                     captionClassName,
                 )}
             >
                 <span>{label}</span>
-                <span>{value}</span>
+                <span className="tabular-nums">{value}</span>
             </div>
         ) : null}
         <div
@@ -378,12 +378,12 @@ export const ProgressBar: React.FC<{
             {captionPosition === "overlay" && (label || value) ? (
                 <span
                     className={cn(
-                        "absolute inset-0 z-10 flex items-center justify-between px-2 font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]",
+                        "absolute inset-0 z-10 flex items-center justify-between gap-2 px-2 font-bold text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]",
                         captionClassName,
                     )}
                 >
                     <span>{label}</span>
-                    <span>{value}</span>
+                    <span className="tabular-nums">{value}</span>
                 </span>
             ) : null}
         </div>

@@ -28,6 +28,9 @@
 
   --shadow-glow-gold: 0 0 25px rgba(251, 191, 36, 0.6);
   --shadow-glow-red: 0 0 25px rgba(239, 68, 68, 0.6);
+  --shadow-glow-indigo: 0 0 18px rgba(99, 102, 241, 0.35);
+  --surface-glass: rgba(2, 6, 23, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.1);
 
   /* Canonical dark-mode semantic tokens (used by Tailwind v4 & shadcn/ui) */
   --background: #0f172a;
@@ -120,12 +123,33 @@
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font-sans);
     background-color: var(--bg-dark);
     color: var(--text-main);
     overflow-x: hidden;
     overflow-y: auto;
     user-select: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Subtle dark-fantasy scrollbar styling for scrollable rosters and sheets */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.45);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.45);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.65);
   }
 }
 

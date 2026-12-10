@@ -91,10 +91,10 @@ export const SaveControls: React.FC = () => {
     };
 
     return (
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-end gap-1.5">
             <div className="flex flex-wrap items-center justify-end gap-2">
-                <ActionButton variant="nav" onClick={handleExport}>
-                    <Download className="size-4" />
+                <ActionButton variant="nav" size="sm" onClick={handleExport}>
+                    <Download className="size-3.5" />
                     Export Save
                 </ActionButton>
                 <input
@@ -110,16 +110,17 @@ export const SaveControls: React.FC = () => {
                 </label>
                 <ActionButton
                     variant="nav"
+                    size="sm"
                     onClick={() => fileInputRef.current?.click()}
                 >
-                    <Upload className="size-4" />
+                    <Upload className="size-3.5" />
                     Import Save
                 </ActionButton>
             </div>
             <div
                 role="status"
                 aria-live="polite"
-                className="min-h-5 text-right text-xs font-semibold uppercase tracking-[0.18em] text-slate-400"
+                className="min-h-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400"
             >
                 {statusMessage ?? (hasParty ? "Autosaves every 10s" : "Import a save or start a run")}
             </div>

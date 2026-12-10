@@ -65,21 +65,21 @@ export const EntityCard = memo(function EntityCard({
 
   return (
     <Card
-      className={`shrink-0 snap-start overflow-visible border-slate-700/60 bg-slate-800/40 transition-all ${entity.currentHp.lte(0) ? "opacity-50 grayscale" : "hover:border-slate-500 shadow-md"}`}
+      className={`relative hover:z-40 focus-within:z-40 shrink-0 snap-start overflow-visible border-slate-700/60 bg-slate-800/45 transition-all ${entity.currentHp.lte(0) ? "opacity-50 grayscale" : "hover:border-slate-500/80 shadow-md"}`}
     >
       <div className="p-3 space-y-2.5">
-        <div className={`flex justify-between items-center ${alignRight ? "flex-row-reverse" : ""}`}>
-          <div>
-            <h3 className="font-bold text-slate-100 text-sm sm:text-base leading-tight">
+        <div className={`flex justify-between items-start gap-2 ${alignRight ? "flex-row-reverse" : ""}`}>
+          <div className="min-w-0">
+            <h3 className="font-bold text-slate-100 text-sm sm:text-base leading-tight truncate">
               {entity.name}
             </h3>
-            <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.2em]">
+            <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-[0.18em]">
               {entity.isEnemy && getEnemyArchetypeLabel(entity)
                 ? `${entity.class} • ${getEnemyArchetypeLabel(entity)}`
                 : entity.class}
             </p>
             {!entity.isEnemy && buildProfile.passive ? (
-              <p className="mt-1 text-[10px] text-slate-400">
+              <p className="mt-1 text-[10px] text-slate-400 truncate">
                 Passive:{" "}
                 <span className="font-semibold text-slate-200">
                   {buildProfile.passive.name}
@@ -87,8 +87,8 @@ export const EntityCard = memo(function EntityCard({
               </p>
             ) : null}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="font-black text-amber-400 text-sm">Lv {entity.level}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="font-black tabular-nums whitespace-nowrap text-amber-400 text-sm">Lv {entity.level}</span>
             <RetireHeroDialog entity={entity} onRetire={onRetire} />
           </div>
         </div>

@@ -11,25 +11,27 @@ export const BasicStatsPanel: React.FC<{ hero: Entity; resourceLabel: string }> 
 }) => {
     return (
         <div className="space-y-5">
-            <section className="space-y-2">
-                <SectionHeader>Combat</SectionHeader>
-                <StatRow
-                    accent
-                    label="HP"
-                    value={`${formatNumber(hero.currentHp)} / ${formatNumber(hero.maxHp)}`}
-                />
-                <StatRow
-                    accent
-                    label={resourceLabel}
-                    value={`${formatNumber(hero.currentResource)} / ${formatNumber(hero.maxResource)}`}
-                />
-                <StatRow accent label="Phys Dmg" value={formatNumber(hero.physicalDamage)} />
-                <StatRow accent label="Magic Dmg" value={formatNumber(hero.magicDamage)} />
-                <StatRow accent label="Armor" value={formatNumber(hero.armor)} />
+            <section className="space-y-2.5">
+                <SectionHeader tone="subtle">Combat</SectionHeader>
+                <div className="space-y-2">
+                    <StatRow
+                        accent
+                        label="HP"
+                        value={`${formatNumber(hero.currentHp)} / ${formatNumber(hero.maxHp)}`}
+                    />
+                    <StatRow
+                        accent
+                        label={resourceLabel}
+                        value={`${formatNumber(hero.currentResource)} / ${formatNumber(hero.maxResource)}`}
+                    />
+                    <StatRow accent label="Phys Dmg" value={formatNumber(hero.physicalDamage)} />
+                    <StatRow accent label="Magic Dmg" value={formatNumber(hero.magicDamage)} />
+                    <StatRow accent label="Armor" value={formatNumber(hero.armor)} />
+                </div>
             </section>
 
-            <section className="space-y-2">
-                <SectionHeader>Attributes</SectionHeader>
+            <section className="space-y-2.5">
+                <SectionHeader tone="subtle">Attributes</SectionHeader>
                 <RatingGrid items={getBaseAttributeStatItems(hero)} columns={5} />
             </section>
         </div>

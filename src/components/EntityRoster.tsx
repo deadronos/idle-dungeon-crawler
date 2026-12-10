@@ -29,13 +29,13 @@ export function EntityRoster({ title, entities, alignRight, className }: Props) 
         <GamePanel
             tone="roster"
             className={cn(
-                "w-full lg:w-[360px] shrink-0 flex flex-col h-full min-h-0 overflow-hidden",
+                "w-full lg:w-[360px] shrink-0 flex flex-col max-h-[360px] lg:max-h-none lg:h-full min-h-0 overflow-hidden",
                 alignRight ? "text-right" : "text-left",
                 className,
             )}
         >
-            <CardHeader className="pb-3 border-b border-slate-800/50">
-                <CardTitle className="text-xl font-black uppercase tracking-widest text-slate-200">
+            <CardHeader className="pb-3 border-b border-slate-800/60">
+                <CardTitle className="text-lg lg:text-xl font-black uppercase tracking-[0.2em] text-slate-200">
                     {title}
                 </CardTitle>
             </CardHeader>

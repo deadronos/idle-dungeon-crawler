@@ -71,14 +71,14 @@ const AppHeader: React.FC = () => {
   }, [isMobileMenuOpen]);
 
   return (
-    <header className="h-auto min-h-[90px] flex items-center justify-between px-6 lg:px-12 py-4 bg-gradient-to-br from-slate-900/50 to-slate-800/50 border-b border-slate-700/50 shadow-lg z-10 relative">
-      <div className="flex items-center gap-3 text-2xl lg:text-3xl font-extrabold text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.3)]">
+    <header className="h-auto min-h-[76px] lg:min-h-[84px] flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 py-3 bg-gradient-to-br from-slate-900/70 to-slate-800/50 border-b border-slate-700/50 shadow-lg z-10 relative">
+      <div className="flex items-center gap-3 text-xl sm:text-2xl lg:text-3xl font-black tabular-nums tracking-tight text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.3)] truncate">
         {formatNumber(gold)} Gold
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 shrink-0">
         <div className="flex flex-col items-end">
-          <span className="text-sm text-slate-400 uppercase tracking-wider font-semibold">Floor</span>
-          <span className="text-xl font-bold text-slate-50">{floor}</span>
+          <span className="text-[10px] text-slate-400 uppercase tracking-[0.2em] font-bold">Floor</span>
+          <span className="text-lg lg:text-xl font-black tabular-nums leading-none text-slate-50">{floor}</span>
         </div>
         {isNarrow ? (
           <div className="relative" ref={menuRef}>
@@ -113,7 +113,7 @@ const AppContent: React.FC = () => {
   if (!hasParty) {
     return (
       <div className="relative">
-        <div className="absolute right-4 top-4 z-10">
+        <div className="absolute right-4 top-3 sm:top-4 z-10">
           <SaveControls />
         </div>
         <CharacterCreation />
@@ -124,7 +124,10 @@ const AppContent: React.FC = () => {
   return (
     <div className="flex flex-col h-screen w-screen bg-slate-950 font-sans text-slate-50 overflow-hidden">
       <AppHeader />
-      <div className="flex items-center gap-2 px-4 lg:px-8 py-3 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+      <nav
+        aria-label="Primary sections"
+        className="flex flex-wrap items-center gap-2 px-4 sm:px-6 lg:px-10 py-2.5 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md"
+      >
         {NAV_SECTIONS.map(({ id, label, Icon }) => (
           <ActionButton
             key={id}
@@ -136,7 +139,7 @@ const AppContent: React.FC = () => {
             {label}
           </ActionButton>
         ))}
-      </div>
+      </nav>
       <div className="flex flex-1 overflow-hidden">
         {activeSection === 'dungeon' && <MainGameView />}
         {activeSection === 'shop' && <ShopView />}
