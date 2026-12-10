@@ -3,7 +3,7 @@ import type React from "react";
 import type { Entity } from "@/game/entity";
 import type { HeroBuildState } from "@/game/heroBuilds";
 import { formatRatioPercent, formatUiStat } from "@/components/game-ui/helpers";
-import { RatingGrid, StatRow } from "@/components/game-ui/primitives";
+import { RatingGrid, SectionHeader, StatRow } from "@/components/game-ui/primitives";
 import {
     getCombatRatingStatItems,
     getResistanceStatItems,
@@ -16,9 +16,7 @@ export const SecondaryStatsPanel: React.FC<{
     return (
         <div className="space-y-5">
             <section className="space-y-2">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Derived Stats
-                </h5>
+                <SectionHeader>Derived Stats</SectionHeader>
                 <StatRow label="Accuracy" value={formatUiStat(hero.accuracyRating)} />
                 <StatRow label="Evasion" value={formatUiStat(hero.evasionRating)} />
                 <StatRow label="Parry" value={formatUiStat(hero.parryRating)} />
@@ -36,9 +34,7 @@ export const SecondaryStatsPanel: React.FC<{
             </section>
 
             <section className="space-y-2">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Combat Ratings
-                </h5>
+                <SectionHeader>Combat Ratings</SectionHeader>
                 <RatingGrid
                     items={getCombatRatingStatItems(hero, buildState, {
                         shortLabels: true,
@@ -48,9 +44,7 @@ export const SecondaryStatsPanel: React.FC<{
             </section>
 
             <section className="space-y-2">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Resistances
-                </h5>
+                <SectionHeader>Resistances</SectionHeader>
                 <RatingGrid
                     items={getResistanceStatItems(hero, { shortLabels: true })}
                     columns={3}

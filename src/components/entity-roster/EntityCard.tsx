@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 
-import { ProgressBar } from "@/components/game-ui/primitives";
+import { BadgeChip, ProgressBar } from "@/components/game-ui/primitives";
 import { Card } from "@/components/ui/card";
 import type { Entity } from "@/game/entity";
 import { getEnemyArchetypeLabel } from "@/game/entity";
@@ -103,16 +103,16 @@ export const EntityCard = memo(function EntityCard({
               data-testid={`build-badges-${entity.id}`}
               className="pointer-events-none absolute right-0 top-0 z-10 flex max-w-[40%] flex-wrap justify-end gap-1"
             >
-              <span className="rounded-full border border-violet-400/25 bg-slate-950/85 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-violet-100 shadow-md backdrop-blur-sm">
+              <BadgeChip tone="violet" size="xs">
                 {buildProfile.talents.reduce(
                   (total, talent) => total + talent.currentRank,
                   0,
                 )}
                 R
-              </span>
-              <span className="rounded-full border border-sky-400/25 bg-slate-950/85 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-sky-100 shadow-md backdrop-blur-sm">
+              </BadgeChip>
+              <BadgeChip tone="sky" size="xs">
                 {buildProfile.equippedItems.length}G
-              </span>
+              </BadgeChip>
             </div>
           ) : null}
           <StatusBadgeList entity={entity} />
@@ -125,9 +125,13 @@ export const EntityCard = memo(function EntityCard({
             buildProfile={buildProfile}
           />
           {entity.activeSkill && (
-            <span className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-300/40 bg-slate-950/90 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-amber-200 shadow-lg">
+            <BadgeChip
+              tone="amber-glow"
+              size="sm"
+              className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2 text-[9px] sm:text-[10px] font-bold tracking-wide"
+            >
               {entity.activeSkill}
-            </span>
+            </BadgeChip>
           )}
         </div>
 

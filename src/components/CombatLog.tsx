@@ -1,10 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useGameStore } from '../game/store/gameStore';
-import { Button } from './ui/button';
+import { ActionButton, PanelSurface, SegmentedControl } from '@/components/game-ui/primitives';
 import { cn } from '@/lib/utils';
+import { useGameStore } from '../game/store/gameStore';
 
 type LogTab = 'log' | 'events';
+
+const LOG_TABS: ReadonlyArray<{ value: LogTab; label: string }> = [
+  { value: 'log', label: 'Log' },
+  { value: 'events', label: 'Events' },
+];
 
 const notablePattern = /crit|critical|kill|slain|defeat|level|skill|boss|loot|drop|dodge|parry|resist|burn|slow|weaken|afflicted|fades/i;
 const BODY_HEIGHT_CLASSES = ['h-[86px]', 'h-[114px]', 'h-[142px]', 'h-[170px]', 'h-[198px]', 'h-[226px]', 'h-[254px]'] as const;
@@ -59,31 +64,17 @@ export const CombatLog: React.FC<CombatLogProps> = ({ className }) => {
   };
 
   return (
-    <div
+    <PanelSurface
+      variant="log"
       data-testid="combat-log"
-      className={cn('w-full shrink-0 rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/90 to-slate-950/90 p-3 lg:p-4', className)}
+      className={cn('p-3 lg:p-4', className)}
     >
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="inline-flex rounded-lg border border-slate-700 bg-slate-900/70 p-1">
-          <button
-            type="button"
-            onClick={() => setTab('log')}
-            className={`px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded ${tab === 'log' ? 'bg-slate-700 text-slate-100' : 'text-slate-400 hover:text-slate-200'}`}
-          >
-            Log
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('events')}
-            className={`px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded ${tab === 'events' ? 'bg-slate-700 text-slate-100' : 'text-slate-400 hover:text-slate-200'}`}
-          >
-            Events
-          </button>
-        </div>
-        <Button variant="ghost" size="xs" onClick={toggleExpanded}>
+        <SegmentedControl options={LOG_TABS} value={tab} onChange={setTab} />
+        <ActionButton variant="ghost" size="xs" onClick={toggleExpanded}>
           {expanded ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
           {expanded ? 'Collapse' : 'Expand'}
-        </Button>
+        </ActionButton>
       </div>
 
       <button
@@ -114,6 +105,6 @@ export const CombatLog: React.FC<CombatLogProps> = ({ className }) => {
           <div className="text-xs text-slate-500 px-2 py-1">No {tab === 'events' ? 'notable events' : 'combat entries'} yet.</div>
         )}
       </div>
-    </div>
+    </PanelSurface>
   );
 };

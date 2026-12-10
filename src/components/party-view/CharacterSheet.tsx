@@ -20,16 +20,25 @@ import {
     getHealthBarColorClass,
     ratioToClampedPercent,
 } from "@/components/game-ui/helpers";
-import { ProgressBar } from "@/components/game-ui/primitives";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+    ActionButton,
+    BadgeChip,
+    GamePanel,
+    ProgressBar,
+} from "@/components/game-ui/primitives";
+import { CardContent } from "@/components/ui/card";
 import { BasicStatsPanel } from "@/components/party-view/BasicStatsPanel";
 import { SecondaryStatsPanel } from "@/components/party-view/SecondaryStatsPanel";
 import { TalentsPanel } from "@/components/party-view/TalentsPanel";
 import { EquipmentPanel } from "@/components/party-view/EquipmentPanel";
 import { CLASS_BADGE, type CharacterSheetTab } from "@/components/party-view/constants";
+import { cn } from "@/lib/utils";
 
-const CHARACTER_SHEET_TABS: Array<{ id: CharacterSheetTab; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
+const CHARACTER_SHEET_TABS: Array<{
+    id: CharacterSheetTab;
+    label: string;
+    Icon: React.ComponentType<{ className?: string }>;
+}> = [
     { id: "basic", label: "Basic Stats", Icon: BarChart2 },
     { id: "secondary", label: "Secondary", Icon: Layers },
     { id: "talents", label: "Talents", Icon: Star },
@@ -81,10 +90,10 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
     return (
         <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 w-full max-w-5xl mx-auto">
             <div className="flex flex-col gap-4">
-                <Card className="bg-slate-900/80 border-slate-700/50 shadow-xl">
+                <GamePanel>
                     <CardContent className="p-4 space-y-4">
                         <div className="flex items-center justify-between">
-                            <Button
+                            <ActionButton
                                 variant="ghost"
                                 size="icon"
                                 onClick={onPrev}
@@ -92,11 +101,11 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                                 aria-label="Previous hero"
                             >
                                 <ChevronLeft className="size-4" />
-                            </Button>
+                            </ActionButton>
                             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
                                 {index + 1} / {total}
                             </span>
-                            <Button
+                            <ActionButton
                                 variant="ghost"
                                 size="icon"
                                 onClick={onNext}
@@ -104,7 +113,7 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                                 aria-label="Next hero"
                             >
                                 <ChevronRight className="size-4" />
-                            </Button>
+                            </ActionButton>
                         </div>
 
                         <div className="relative mx-auto w-36 h-36 rounded-2xl overflow-hidden border-2 border-slate-600/60 bg-slate-800/60 shadow-lg">
@@ -121,14 +130,12 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                                 {hero.name}
                             </h2>
                             <div className="flex items-center justify-center gap-2 flex-wrap">
-                                <span
-                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] ${badgeClass}`}
-                                >
+                                <BadgeChip size="md" className={badgeClass}>
                                     {hero.class}
-                                </span>
-                                <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-200">
+                                </BadgeChip>
+                                <BadgeChip tone="amber" size="md">
                                     Lv {hero.level}
-                                </span>
+                                </BadgeChip>
                             </div>
                         </div>
 
@@ -152,9 +159,9 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                             {template.description}
                         </p>
                     </CardContent>
-                </Card>
+                </GamePanel>
 
-                <Card className="bg-slate-900/80 border-slate-700/50 shadow-xl">
+                <GamePanel>
                     <CardContent className="p-3 space-y-1">
                         {CHARACTER_SHEET_TABS.map((tab) => {
                             const isActive = activeTab === tab.id;
@@ -163,12 +170,14 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                                 <button
                                     key={tab.id}
                                     type="button"
+                                    aria-pressed={isActive}
                                     onClick={() => setActiveTab(tab.id)}
-                                    className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors ${
+                                    className={cn(
+                                        "w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors",
                                         isActive
                                             ? "bg-slate-700 text-slate-100"
-                                            : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200"
-                                    }`}
+                                            : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200",
+                                    )}
                                 >
                                     <tab.Icon className="size-3.5" />
                                     {tab.label}
@@ -176,10 +185,10 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                             );
                         })}
                     </CardContent>
-                </Card>
+                </GamePanel>
             </div>
 
-            <Card className="bg-slate-900/80 border-slate-700/50 shadow-xl">
+            <GamePanel>
                 <CardContent className="p-5 overflow-y-auto max-h-[calc(100vh-220px)]">
                     {activeTab === "basic" && (
                         <BasicStatsPanel
@@ -210,11 +219,11 @@ export const CharacterSheet: React.FC<CharacterSheetProps> = ({
                             sellInventoryItem={sellInventoryItem}
                             buyInventoryCapacityUpgrade={buyInventoryCapacityUpgrade}
                             highestFloorCleared={highestFloorCleared}
-                            gold={gold.toString()}
+                            gold={gold}
                         />
                     )}
                 </CardContent>
-            </Card>
+            </GamePanel>
         </div>
     );
 };

@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 import type React from "react";
 
 import {
@@ -16,7 +17,7 @@ import {
 } from "@/game/equipmentProgression";
 import type { Entity } from "@/game/entity";
 import type { EquipmentProgressionState } from "@/game/store/types";
-import { Button } from "@/components/ui/button";
+import { ActionButton, SectionHeader, SubCard } from "@/components/game-ui/primitives";
 import { SLOT_ICON } from "@/components/party-view/constants";
 
 export const EquipmentPanel: React.FC<{
@@ -27,7 +28,7 @@ export const EquipmentPanel: React.FC<{
     sellInventoryItem: (itemInstanceId: string) => void;
     buyInventoryCapacityUpgrade: () => void;
     highestFloorCleared: number;
-    gold: string;
+    gold: Decimal | string;
 }> = ({
     hero,
     equipmentProgression,
@@ -40,27 +41,30 @@ export const EquipmentPanel: React.FC<{
 }) => {
     const stashItems = getUnequippedInventoryItems(equipmentProgression, hero);
     const nextInventoryUpgrade = getNextInventoryCapacityUpgrade(equipmentProgression.inventoryCapacityLevel);
+    const availableGold = gold instanceof Decimal ? gold : new Decimal(gold || 0);
     const canBuyInventoryUpgrade = Boolean(
         nextInventoryUpgrade
             && highestFloorCleared >= nextInventoryUpgrade.milestoneFloor
-            && Number(gold) >= nextInventoryUpgrade.cost,
+            && availableGold.gte(nextInventoryUpgrade.cost),
     );
 
     return (
         <div className="space-y-4">
-            <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-3 space-y-3">
+            <SubCard tone="dark" className="p-3 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">Armory</p>
+                        <SectionHeader as="p" size="md" tone="slate">
+                            Armory
+                        </SectionHeader>
                         <p className="mt-1 text-xs text-slate-400">
                             Stash {equipmentProgression.inventoryItems.length}/{equipmentProgression.inventoryCapacity} • Tier {equipmentProgression.highestUnlockedEquipmentTier}
                         </p>
                     </div>
                     {nextInventoryUpgrade ? (
                         <div className="text-right">
-                            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+                            <SectionHeader as="p" size="sm" className="tracking-[0.18em]">
                                 Next bag upgrade
-                            </p>
+                            </SectionHeader>
                             <p className="text-xs text-slate-300">
                                 +6 slots at floor {nextInventoryUpgrade.milestoneFloor} for {nextInventoryUpgrade.cost}g
                             </p>
@@ -70,16 +74,16 @@ export const EquipmentPanel: React.FC<{
                     )}
                 </div>
                 {nextInventoryUpgrade ? (
-                    <Button
+                    <ActionButton
                         size="sm"
                         variant="upgrade"
                         disabled={!canBuyInventoryUpgrade}
                         onClick={buyInventoryCapacityUpgrade}
                     >
                         Expand Stash
-                    </Button>
+                    </ActionButton>
                 ) : null}
-            </div>
+            </SubCard>
 
             {(Object.keys(EQUIPMENT_SLOT_LABELS) as EquipmentSlot[]).map((slot) => {
                 const equippedItem = getEquippedItemForSlot(hero, equipmentProgression, slot);
@@ -90,25 +94,22 @@ export const EquipmentPanel: React.FC<{
                 );
 
                 return (
-                    <div
-                        key={slot}
-                        className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-3 space-y-2"
-                    >
+                    <SubCard key={slot} tone="dark" className="p-3 space-y-2">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 {SLOT_ICON[slot]}
-                                <span className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">
+                                <SectionHeader as="span" size="md" tone="slate">
                                     {EQUIPMENT_SLOT_LABELS[slot]}
-                                </span>
+                                </SectionHeader>
                             </div>
                             {equippedItem && (
-                                <Button
+                                <ActionButton
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => unequipItem(hero.id, slot)}
                                 >
                                     Remove
-                                </Button>
+                                </ActionButton>
                             )}
                         </div>
 
@@ -139,7 +140,7 @@ export const EquipmentPanel: React.FC<{
                                     );
                                     const isEquippedHere = equippedItem?.id === item.id;
                                     return (
-                                        <Button
+                                        <ActionButton
                                             key={item.id}
                                             size="sm"
                                             variant={isEquippedHere ? "secondary" : "outline"}
@@ -154,7 +155,7 @@ export const EquipmentPanel: React.FC<{
                                         >
                                             {item.name} {formatEquipmentTierRank(item)}
                                             {ownerId && ownerId !== hero.id ? " (Busy)" : ""}
-                                        </Button>
+                                        </ActionButton>
                                     );
                                 })}
                             </div>
@@ -163,27 +164,30 @@ export const EquipmentPanel: React.FC<{
                                 <p className="text-xs text-slate-500 italic">No items available</p>
                             )
                         )}
-                    </div>
+                    </SubCard>
                 );
             })}
 
-            <div className="rounded-xl border border-slate-700/60 bg-slate-900/70 p-3 space-y-3">
+            <SubCard tone="dark" className="p-3 space-y-3">
                 <div className="flex items-center justify-between">
                     <div>
-                        <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">Stash</p>
+                        <SectionHeader as="p" size="md" tone="slate">
+                            Stash
+                        </SectionHeader>
                         <p className="mt-1 text-xs text-slate-400">Unequipped gear available to this hero.</p>
                     </div>
-                    <span className="text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                    <SectionHeader as="span" size="sm" className="font-normal tracking-[0.18em]">
                         {stashItems.length} ready
-                    </span>
+                    </SectionHeader>
                 </div>
 
                 {stashItems.length > 0 ? (
                     <div className="space-y-2">
                         {stashItems.map((item) => (
-                            <div
+                            <SubCard
                                 key={item.id}
-                                className="flex flex-col gap-2 rounded-xl border border-slate-700/50 bg-slate-800/60 p-3 sm:flex-row sm:items-center sm:justify-between"
+                                tone="subtle"
+                                className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div className="min-w-0">
                                     <p className="text-sm font-bold text-slate-100">
@@ -192,20 +196,20 @@ export const EquipmentPanel: React.FC<{
                                     <p className="mt-0.5 text-xs text-slate-400">{item.description}</p>
                                     <p className="mt-1 text-[10px] text-slate-500">{getEquipmentAffinitySummary(item)}</p>
                                 </div>
-                                <Button
+                                <ActionButton
                                     size="sm"
                                     variant="outline"
                                     onClick={() => sellInventoryItem(item.id)}
                                 >
                                     Sell {item.sellValue}g
-                                </Button>
-                            </div>
+                                </ActionButton>
+                            </SubCard>
                         ))}
                     </div>
                 ) : (
                     <p className="text-xs text-slate-500 italic">No unequipped items available for {hero.name}.</p>
                 )}
-            </div>
+            </SubCard>
         </div>
     );
 };

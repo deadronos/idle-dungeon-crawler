@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
+import { ActionButton, DungeonBackdrop, GamePanel } from '@/components/game-ui/primitives';
+import { CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { HERO_CLASSES, getHeroClassTemplate } from '../game/classTemplates';
 import type { HeroClass } from '../game/entity';
 import { createStarterParty } from '../game/entity';
 import { useGameStore } from '../game/store/gameStore';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 export const CharacterCreation: React.FC = () => {
     const initializeParty = useGameStore((state) => state.initializeParty);
@@ -19,8 +19,8 @@ export const CharacterCreation: React.FC = () => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-[url('/assets/dungeon_bg.png')] bg-cover bg-center shadow-[inset_0_0_150px_rgba(0,0,0,0.9)] px-4 py-6">
-            <Card className="w-full max-w-2xl bg-slate-900/90 backdrop-blur-xl border-slate-700 shadow-2xl">
+        <DungeonBackdrop variant="creation">
+            <GamePanel tone="creation" className="w-full max-w-2xl">
                 <CardHeader className="text-center pb-2">
                     <CardTitle className="text-3xl font-black tracking-tight text-white uppercase">Create Your First Hero</CardTitle>
                 </CardHeader>
@@ -41,7 +41,7 @@ export const CharacterCreation: React.FC = () => {
                             const template = getHeroClassTemplate(heroClass);
 
                             return (
-                                <Button
+                                <ActionButton
                                     key={heroClass}
                                     variant="hero-card"
                                     className="h-auto flex-col items-center gap-3 p-4"
@@ -53,7 +53,7 @@ export const CharacterCreation: React.FC = () => {
                                         <h3 className="font-bold text-slate-50 text-lg mb-1">{template.displayName}</h3>
                                         <p className="text-slate-400 text-xs whitespace-normal lead-tight">{template.description}</p>
                                     </div>
-                                </Button>
+                                </ActionButton>
                             );
                         })}
                     </div>
@@ -62,16 +62,16 @@ export const CharacterCreation: React.FC = () => {
                         Begin with one adventurer, then expand the party in the shop as your dungeon runs grow stronger.
                     </p>
 
-                    <Button
+                    <ActionButton
                         variant="cta"
                         size="lg"
                         onClick={handleCreate}
                         className="w-full text-lg h-14 mt-4"
                     >
                         Start Journey
-                    </Button>
+                    </ActionButton>
                 </CardContent>
-            </Card>
-        </div>
+            </GamePanel>
+        </DungeonBackdrop>
     );
 };

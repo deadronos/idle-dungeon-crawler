@@ -1,9 +1,276 @@
 import React from "react";
 
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 import { getStatusChipToneClass, ratioToClampedPercent } from "./helpers";
 import type { DisplayStat } from "./viewModels";
+
+const BACKDROP_VARIANTS = {
+    dungeon: "flex-2 flex flex-col items-center justify-center relative w-full h-full overflow-hidden",
+    shop: "flex flex-1 items-center justify-center w-full h-full overflow-y-auto p-4 lg:p-8",
+    party: "flex flex-1 w-full h-full overflow-y-auto p-4 lg:p-8",
+    creation: "flex items-center justify-center min-h-screen px-4 py-6",
+} as const;
+
+export const DungeonBackdrop: React.FC<{
+    variant?: keyof typeof BACKDROP_VARIANTS;
+    className?: string;
+    children: React.ReactNode;
+}> = ({ variant = "dungeon", className, children }) => (
+    <div
+        className={cn(
+            "bg-[url('/assets/dungeon_bg.png')] bg-cover bg-center shadow-[inset_0_0_150px_rgba(0,0,0,0.92)]",
+            BACKDROP_VARIANTS[variant],
+            className,
+        )}
+    >
+        {children}
+    </div>
+);
+
+const GAME_PANEL_TONES = {
+    default: "bg-slate-900/80 border-slate-700/50 shadow-xl",
+    glass: "bg-slate-900/85 backdrop-blur-md border-slate-700/50 shadow-xl",
+    prestige:
+        "bg-slate-900/80 backdrop-blur-md border-fuchsia-700/50 shadow-xl [box-shadow:0_0_15px_rgba(192,38,211,0.1)]",
+    creation: "bg-slate-900/90 backdrop-blur-xl border-slate-700 shadow-2xl",
+    roster: "bg-slate-900/15 border-slate-700/50 shadow-xl",
+} as const;
+
+export const GamePanel: React.FC<
+    React.ComponentProps<typeof Card> & {
+        tone?: keyof typeof GAME_PANEL_TONES;
+    }
+> = ({ tone = "default", className, ...props }) => (
+    <Card className={cn(GAME_PANEL_TONES[tone], className)} {...props} />
+);
+
+const SURFACE_PANEL_VARIANTS = {
+    glass: "w-full rounded-2xl border border-white/10 bg-slate-950/70 backdrop-blur-md shadow-[0_0_30px_rgba(15,23,42,0.8)]",
+    solid: "w-full rounded-2xl border border-white/10 bg-slate-900/70",
+    stage: "rounded-2xl border border-white/10 bg-slate-900/1",
+    log: "w-full shrink-0 rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/90 to-slate-950/90",
+} as const;
+
+export const PanelSurface: React.FC<
+    React.ComponentProps<"div"> & {
+        variant?: keyof typeof SURFACE_PANEL_VARIANTS;
+    }
+> = ({ variant = "glass", className, ...props }) => (
+    <div className={cn(SURFACE_PANEL_VARIANTS[variant], className)} {...props} />
+);
+
+const SUB_CARD_TONES = {
+    default: "border-slate-700/60 bg-slate-800/70",
+    dark: "border-slate-700/60 bg-slate-900/70",
+    subtle: "border-slate-700/50 bg-slate-800/60",
+    stat: "border-slate-700/50 bg-slate-800/70",
+    prestige: "border-fuchsia-700/30 bg-slate-900/70",
+    "prestige-highlight": "border-fuchsia-700/40 bg-fuchsia-950/30",
+    unlocked: "border-emerald-400/40 bg-emerald-500/10",
+} as const;
+
+export type SubCardTone = keyof typeof SUB_CARD_TONES;
+
+export const SubCard: React.FC<
+    React.ComponentProps<"div"> & {
+        tone?: SubCardTone;
+    }
+> = ({ tone = "default", className, ...props }) => (
+    <div
+        className={cn("rounded-xl border", SUB_CARD_TONES[tone], className)}
+        {...props}
+    />
+);
+
+const SECTION_HEADER_SIZES = {
+    xs: "text-[9px] font-black uppercase tracking-[0.28em]",
+    sm: "text-[10px] font-black uppercase tracking-[0.22em]",
+    md: "text-xs font-black uppercase tracking-[0.2em]",
+    eyebrow: "text-[11px] font-bold uppercase tracking-[0.2em]",
+} as const;
+
+const SECTION_HEADER_TONES = {
+    muted: "text-slate-500",
+    slate: "text-slate-300",
+    subtle: "text-slate-300/70",
+    amber: "text-amber-200/85",
+    violet: "text-violet-200/85",
+    emerald: "text-emerald-200/80",
+    cyan: "text-cyan-200/80",
+} as const;
+
+export const SectionHeader: React.FC<{
+    children: React.ReactNode;
+    size?: keyof typeof SECTION_HEADER_SIZES;
+    tone?: keyof typeof SECTION_HEADER_TONES;
+    as?: "h5" | "p" | "span";
+    className?: string;
+}> = ({ children, size = "sm", tone = "muted", as: Component = "h5", className }) => (
+    <Component
+        className={cn(SECTION_HEADER_SIZES[size], SECTION_HEADER_TONES[tone], className)}
+    >
+        {children}
+    </Component>
+);
+
+const BADGE_CHIP_SIZES = {
+    xs: "px-1.5 py-0.5 text-[9px] tracking-[0.18em] shadow-md backdrop-blur-sm",
+    sm: "px-2 py-0.5 text-[10px] tracking-[0.18em]",
+    md: "px-2.5 py-0.5 text-[10px] tracking-[0.2em]",
+    lg: "px-3 py-0.5 text-xs tracking-wider",
+} as const;
+
+const BADGE_CHIP_TONES = {
+    neutral: "border-slate-600/70 bg-slate-950/70 text-slate-300",
+    amber: "border-amber-400/30 bg-amber-500/10 text-amber-200",
+    "amber-glow": "border-amber-300/40 bg-slate-950/90 text-amber-200 shadow-lg",
+    violet: "border-violet-400/25 bg-slate-950/85 text-violet-100",
+    "violet-soft": "border-violet-400/30 bg-violet-950/30 text-violet-200",
+    sky: "border-sky-400/25 bg-slate-950/85 text-sky-100",
+    emerald: getStatusChipToneClass("buff"),
+    red: getStatusChipToneClass("debuff"),
+    stage: "border-white/10 bg-slate-950/55 text-slate-200 shadow-[0_0_18px_rgba(15,23,42,0.35)]",
+} as const;
+
+export type BadgeChipTone = keyof typeof BADGE_CHIP_TONES;
+
+export const BadgeChip: React.FC<{
+    children: React.ReactNode;
+    tone?: BadgeChipTone;
+    size?: keyof typeof BADGE_CHIP_SIZES;
+    className?: string;
+}> = ({ children, tone = "neutral", size = "sm", className }) => (
+    <span
+        className={cn(
+            "rounded-full border font-black uppercase",
+            BADGE_CHIP_SIZES[size],
+            BADGE_CHIP_TONES[tone],
+            className,
+        )}
+    >
+        {children}
+    </span>
+);
+
+export const ActionButton: React.FC<React.ComponentProps<typeof Button>> = ({
+    type = "button",
+    ...props
+}) => <Button type={type} {...props} />;
+
+export const UpgradeCard: React.FC<{
+    icon: React.ReactNode;
+    title: React.ReactNode;
+    description: React.ReactNode;
+    badge?: React.ReactNode;
+    badgeClassName?: string;
+    titleClassName?: string;
+    tone?: SubCardTone;
+    className?: string;
+    children?: React.ReactNode;
+}> = ({
+    icon,
+    title,
+    description,
+    badge,
+    badgeClassName,
+    titleClassName,
+    tone = "default",
+    className,
+    children,
+}) => (
+    <SubCard tone={tone} className={cn("p-4 flex flex-col gap-3", className)}>
+        <div className="flex-1 flex items-start justify-between gap-4">
+            <div>
+                <div className={cn("flex items-center gap-2 font-bold text-slate-100", titleClassName)}>
+                    {icon}
+                    {title}
+                </div>
+                <p className="text-xs text-slate-400 mt-1">{description}</p>
+            </div>
+            {badge !== undefined ? (
+                <span
+                    className={cn(
+                        "text-xs font-black uppercase tracking-wider shrink-0",
+                        badgeClassName,
+                    )}
+                >
+                    {badge}
+                </span>
+            ) : null}
+        </div>
+        {children}
+    </SubCard>
+);
+
+export const MetricRow: React.FC<{
+    icon: React.ReactNode;
+    label: React.ReactNode;
+    value: React.ReactNode;
+    tone?: SubCardTone;
+    labelClassName?: string;
+    valueClassName?: string;
+    className?: string;
+}> = ({
+    icon,
+    label,
+    value,
+    tone = "stat",
+    labelClassName,
+    valueClassName,
+    className,
+}) => (
+    <SubCard tone={tone} className={cn("p-4 flex items-center justify-between", className)}>
+        <div className={cn("flex items-center gap-2 font-bold", labelClassName)}>
+            {icon}
+            {label}
+        </div>
+        <span className={cn("text-lg font-black", valueClassName)}>{value}</span>
+    </SubCard>
+);
+
+export function SegmentedControl<T extends string>({
+    options,
+    value,
+    onChange,
+    className,
+}: {
+    options: ReadonlyArray<{ value: T; label: string }>;
+    value: T;
+    onChange: (nextValue: T) => void;
+    className?: string;
+}) {
+    return (
+        <div
+            className={cn(
+                "inline-flex rounded-lg border border-slate-700 bg-slate-900/70 p-1",
+                className,
+            )}
+        >
+            {options.map((option) => {
+                const isActive = option.value === value;
+                return (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => onChange(option.value)}
+                        className={cn(
+                            "px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded transition-colors",
+                            isActive
+                                ? "bg-slate-700 text-slate-100"
+                                : "text-slate-400 hover:text-slate-200",
+                        )}
+                    >
+                        {option.label}
+                    </button>
+                );
+            })}
+        </div>
+    );
+}
 
 export const StatRow: React.FC<{
     label: string;
@@ -128,13 +395,11 @@ export const StatusChip: React.FC<{
     polarity: "buff" | "debuff";
     className?: string;
 }> = ({ label, polarity, className }) => (
-    <span
-        className={cn(
-            "rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] shadow-md backdrop-blur-sm",
-            getStatusChipToneClass(polarity),
-            className,
-        )}
+    <BadgeChip
+        size="xs"
+        tone={polarity === "buff" ? "emerald" : "red"}
+        className={className}
     >
         {label}
-    </span>
+    </BadgeChip>
 );

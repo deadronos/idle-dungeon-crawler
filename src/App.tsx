@@ -1,40 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Menu, Shield, Swords, Users, X } from 'lucide-react';
-import { GameProvider } from './game/gameState';
-import { useGameStore } from './game/store/gameStore';
+import { ActionButton } from './components/game-ui/primitives';
 import { MainGameView } from './components/MainGameView';
 import { CharacterCreation } from './components/CharacterCreation';
 import { SaveControls } from './components/SaveControls';
 import { ShopView } from './components/ShopView';
 import { PartyView } from './components/PartyView';
-import { Button } from './components/ui/button';
+import { GameProvider } from './game/gameState';
+import { useGameStore } from './game/store/gameStore';
+import type { AppSection } from './game/store/types';
 import { formatNumber } from './utils/format';
+
+const NARROW_VIEWPORT_QUERY = '(max-width: 1023px)';
+
+const NAV_SECTIONS: ReadonlyArray<{
+  id: AppSection;
+  label: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { id: 'dungeon', label: 'Dungeon', Icon: Swords },
+  { id: 'shop', label: 'Upgrade Shop', Icon: Shield },
+  { id: 'party', label: 'Party', Icon: Users },
+];
+
+const useMediaQuery = (query: string): boolean => {
+  const [matches, setMatches] = useState(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return window.matchMedia(query).matches;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return () => {};
+    const mediaQuery = window.matchMedia(query);
+    const handler = (event: MediaQueryListEvent) => setMatches(event.matches);
+    mediaQuery.addEventListener('change', handler);
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, [query]);
+
+  return matches;
+};
 
 const AppHeader: React.FC = () => {
   const gold = useGameStore((state) => state.gold);
   const floor = useGameStore((state) => state.floor);
-  const [isNarrow, setIsNarrow] = useState(() => {
-    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      return window.matchMedia('(max-width: 1023px)').matches;
-    }
-    return false;
-  });
+  const isNarrow = useMediaQuery(NARROW_VIEWPORT_QUERY);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const isMobileMenuOpen = isNarrow && menuOpen;
 
   useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return () => {};
-    const mq = window.matchMedia('(max-width: 1023px)');
-    const handler = (e: MediaQueryListEvent) => {
-      setIsNarrow(e.matches);
-      if (!e.matches) setMenuOpen(false);
-    };
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
+    if (!isMobileMenuOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
@@ -51,7 +68,7 @@ const AppHeader: React.FC = () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [menuOpen]);
+  }, [isMobileMenuOpen]);
 
   return (
     <header className="h-auto min-h-[90px] flex items-center justify-between px-6 lg:px-12 py-4 bg-gradient-to-br from-slate-900/50 to-slate-800/50 border-b border-slate-700/50 shadow-lg z-10 relative">
@@ -65,17 +82,16 @@ const AppHeader: React.FC = () => {
         </div>
         {isNarrow ? (
           <div className="relative" ref={menuRef}>
-            <Button
-              type="button"
+            <ActionButton
               variant="nav"
               size="icon"
-              aria-label={menuOpen ? 'Close save menu' : 'Open save menu'}
-              aria-expanded={menuOpen}
+              aria-label={isMobileMenuOpen ? 'Close save menu' : 'Open save menu'}
+              aria-expanded={isMobileMenuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
             >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </Button>
-            {menuOpen && (
+              {isMobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </ActionButton>
+            {isMobileMenuOpen && (
               <div className="absolute right-0 top-full mt-2 z-50 bg-slate-900 border border-slate-700/50 rounded-xl shadow-xl p-3">
                 <SaveControls />
               </div>
@@ -109,30 +125,17 @@ const AppContent: React.FC = () => {
     <div className="flex flex-col h-screen w-screen bg-slate-950 font-sans text-slate-50 overflow-hidden">
       <AppHeader />
       <div className="flex items-center gap-2 px-4 lg:px-8 py-3 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-        <Button
-          variant="nav"
-          onClick={() => setActiveSection('dungeon')}
-          aria-pressed={activeSection === 'dungeon'}
-        >
-          <Swords className="size-4" />
-          Dungeon
-        </Button>
-        <Button
-          variant="nav"
-          onClick={() => setActiveSection('shop')}
-          aria-pressed={activeSection === 'shop'}
-        >
-          <Shield className="size-4" />
-          Upgrade Shop
-        </Button>
-        <Button
-          variant="nav"
-          onClick={() => setActiveSection('party')}
-          aria-pressed={activeSection === 'party'}
-        >
-          <Users className="size-4" />
-          Party
-        </Button>
+        {NAV_SECTIONS.map(({ id, label, Icon }) => (
+          <ActionButton
+            key={id}
+            variant="nav"
+            onClick={() => setActiveSection(id)}
+            aria-pressed={activeSection === id}
+          >
+            <Icon className="size-4" />
+            {label}
+          </ActionButton>
+        ))}
       </div>
       <div className="flex flex-1 overflow-hidden">
         {activeSection === 'dungeon' && <MainGameView />}

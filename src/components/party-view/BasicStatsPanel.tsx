@@ -2,7 +2,7 @@ import type React from "react";
 
 import type { Entity } from "@/game/entity";
 import { formatNumber } from "@/utils/format";
-import { RatingGrid, StatRow } from "@/components/game-ui/primitives";
+import { RatingGrid, SectionHeader, StatRow } from "@/components/game-ui/primitives";
 import { getBaseAttributeStatItems } from "@/components/game-ui/viewModels";
 
 export const BasicStatsPanel: React.FC<{ hero: Entity; resourceLabel: string }> = ({
@@ -12,9 +12,7 @@ export const BasicStatsPanel: React.FC<{ hero: Entity; resourceLabel: string }> 
     return (
         <div className="space-y-5">
             <section className="space-y-2">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Combat
-                </h5>
+                <SectionHeader>Combat</SectionHeader>
                 <StatRow
                     accent
                     label="HP"
@@ -31,9 +29,7 @@ export const BasicStatsPanel: React.FC<{ hero: Entity; resourceLabel: string }> 
             </section>
 
             <section className="space-y-2">
-                <h5 className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Attributes
-                </h5>
+                <SectionHeader>Attributes</SectionHeader>
                 <RatingGrid items={getBaseAttributeStatItems(hero)} columns={5} />
             </section>
         </div>
