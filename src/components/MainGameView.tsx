@@ -4,17 +4,16 @@ import { ChevronLeft, ChevronRight, Swords, Zap } from "lucide-react";
 
 import {
     ActionButton,
-    BadgeChip,
     DungeonBackdrop,
     PanelSurface,
     SectionHeader,
 } from "@/components/game-ui/primitives";
 import { cn } from "@/lib/utils";
-import type { Entity } from "../game/entity";
 import { getEnemyArchetypeLabel } from "../game/entity";
 import { getRegionDefinition } from "../game/regions";
 import { useGameStore } from "../game/store/gameStore";
 
+import { BattleArena } from "./battle-arena/BattleArena";
 import { CombatLog } from "./CombatLog";
 import { EntityRoster } from "./EntityRoster";
 
@@ -80,40 +79,10 @@ const RunBehaviorToggle: React.FC<RunBehaviorToggleConfig> = ({
     </>
 );
 
-const EncounterStage: React.FC<{
-    primaryEnemy: Entity | undefined;
-    hasLivingEnemy: boolean;
-    primaryEnemyLabel: string | null;
-}> = ({ primaryEnemy, hasLivingEnemy, primaryEnemyLabel }) => {
-    if (!primaryEnemy || !hasLivingEnemy) {
-        return (
-            <div className="flex max-w-sm flex-col items-center gap-2 text-center text-slate-200">
-                <Swords className="size-8 text-amber-300/80" aria-hidden="true" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-slate-400">Encounter cleared</p>
-                <p className="text-sm text-slate-300">The next foe is already lurking nearby, so the log stays pinned in place.</p>
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex flex-col items-center gap-3 text-center">
-            <img
-                src={primaryEnemy.image}
-                alt="Enemy"
-                className="pointer-events-none h-auto w-full max-w-[280px] animate-[idle-float_3s_ease-in-out_infinite] object-contain drop-shadow-[0_0_25px_rgba(0,0,0,0.8)]"
-                draggable={false}
-            />
-            <BadgeChip tone="stage" size="md" className="max-w-full whitespace-normal px-3 py-1.5 text-center font-bold tracking-[0.2em]">
-                {primaryEnemy.name}
-                {primaryEnemyLabel ? ` • ${primaryEnemyLabel}` : ""}
-            </BadgeChip>
-        </div>
-    );
-};
-
 export const MainGameView: React.FC = () => {
     const party = useGameStore((state) => state.party);
     const enemies = useGameStore((state) => state.enemies);
+    const combatEvents = useGameStore((state) => state.combatEvents);
     const floor = useGameStore((state) => state.floor);
     const currentRegionId = useGameStore((state) => state.currentRegionId);
     const regionName = React.useMemo(() => (currentRegionId ? getRegionDefinition(currentRegionId).name : ""), [currentRegionId]);
@@ -206,9 +175,12 @@ export const MainGameView: React.FC = () => {
                         <PanelSurface
                             variant="stage"
                             data-testid="encounter-stage"
-                            className="pointer-events-none flex min-h-[180px] sm:min-h-[220px] lg:min-h-[260px] lg:flex-1 w-full items-center justify-center p-4 lg:p-8"
+                            className="flex min-h-[210px] sm:min-h-[240px] lg:min-h-[280px] lg:flex-1 w-full items-center justify-center p-3.5 sm:p-5 lg:p-6"
                         >
-                            <EncounterStage
+                            <BattleArena
+                                party={party}
+                                enemies={enemies}
+                                combatEvents={combatEvents}
                                 primaryEnemy={primaryEnemy}
                                 hasLivingEnemy={hasLivingEnemy}
                                 primaryEnemyLabel={primaryEnemyLabel}
