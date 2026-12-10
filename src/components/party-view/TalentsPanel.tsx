@@ -10,7 +10,12 @@ import {
 } from "@/game/heroBuilds";
 import type { Entity, HeroClass } from "@/game/entity";
 import type { EquipmentProgressionState, TalentProgressionState } from "@/game/store/types";
-import { Button } from "@/components/ui/button";
+import {
+    ActionButton,
+    BadgeChip,
+    SectionHeader,
+    SubCard,
+} from "@/components/game-ui/primitives";
 
 export const TalentsPanel: React.FC<{
     hero: Entity;
@@ -31,12 +36,12 @@ export const TalentsPanel: React.FC<{
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">
+                <SectionHeader as="span">
                     {spentRanks}/{totalRankCapacity} ranks
-                </span>
-                <span className="rounded-full border border-violet-400/30 bg-violet-950/30 px-3 py-0.5 text-xs font-black uppercase tracking-wider text-violet-200">
+                </SectionHeader>
+                <BadgeChip tone="violet-soft" size="lg">
                     {talentPoints} pts
-                </span>
+                </BadgeChip>
             </div>
 
             <div className="space-y-2">
@@ -46,27 +51,24 @@ export const TalentsPanel: React.FC<{
                     const isUnlocked = currentRank > 0;
                     const isMaxed = currentRank >= maxRank;
                     return (
-                        <div
+                        <SubCard
                             key={talent.id}
-                            className={`rounded-xl border p-3 ${
-                                isUnlocked
-                                    ? "border-emerald-400/40 bg-emerald-500/10"
-                                    : "border-slate-700/60 bg-slate-900/70"
-                            }`}
+                            tone={isUnlocked ? "unlocked" : "dark"}
+                            className="p-3"
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
                                         <p className="text-sm font-bold text-slate-100">{talent.name}</p>
-                                        <span className="rounded-full border border-slate-600/70 bg-slate-950/70 px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.18em] text-slate-300">
+                                        <BadgeChip tone="neutral" size="sm">
                                             Rank {currentRank}/{maxRank}
-                                        </span>
+                                        </BadgeChip>
                                     </div>
                                     <p className="mt-0.5 text-xs text-slate-400">
                                         {talent.description}
                                     </p>
                                 </div>
-                                <Button
+                                <ActionButton
                                     size="sm"
                                     variant={isUnlocked ? "secondary" : "upgrade"}
                                     disabled={isMaxed || talentPoints <= 0}
@@ -74,9 +76,9 @@ export const TalentsPanel: React.FC<{
                                     className="shrink-0"
                                 >
                                     {isMaxed ? "Maxed" : currentRank === 0 ? "Learn" : "Upgrade"}
-                                </Button>
+                                </ActionButton>
                             </div>
-                        </div>
+                        </SubCard>
                     );
                 })}
             </div>

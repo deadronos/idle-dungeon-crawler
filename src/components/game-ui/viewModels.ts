@@ -1,9 +1,21 @@
+import type Decimal from "decimal.js";
+
 import { getCombatRatings } from "@/game/entity";
 import type { Entity } from "@/game/entity";
+import {
+    canUnlockPartySlot,
+    getNextPartySlotUnlock,
+    getRecruitCost,
+    type PartySlotUnlock,
+} from "@/game/partyProgression";
 import type {
     EquipmentProgressionState,
     TalentProgressionState,
 } from "@/game/store/types";
+import {
+    getFortificationUpgradeCost,
+    getTrainingUpgradeCost,
+} from "@/game/upgrades";
 
 import { formatPercent, formatUiStat } from "./helpers";
 
@@ -84,3 +96,57 @@ export const getResistanceStatItems = (
         label: options?.shortLabels ? shortLabel : label,
         value: formatPercent(entity.resistances[key] * 100),
     }));
+
+export interface SanctumUpgradesViewModelInput {
+    gold: Decimal;
+    partyLength: number;
+    partyCapacity: number;
+    highestFloorCleared: number;
+    trainingLevel: number;
+    fortificationLevel: number;
+    costReducerLevel: number;
+}
+
+export interface SanctumUpgradesViewModel {
+    trainingCost: Decimal;
+    fortificationCost: Decimal;
+    nextSlotUnlock: PartySlotUnlock | null;
+    recruitCost: Decimal;
+    canBuyTraining: boolean;
+    canBuyFortification: boolean;
+    hasOpenSlot: boolean;
+    openSlotCount: number;
+    canBuySlot: boolean;
+    canRecruit: boolean;
+}
+
+export const getSanctumUpgradesViewModel = ({
+    gold,
+    partyLength,
+    partyCapacity,
+    highestFloorCleared,
+    trainingLevel,
+    fortificationLevel,
+    costReducerLevel,
+}: SanctumUpgradesViewModelInput): SanctumUpgradesViewModel => {
+    const trainingCost = getTrainingUpgradeCost(trainingLevel, costReducerLevel);
+    const fortificationCost = getFortificationUpgradeCost(fortificationLevel, costReducerLevel);
+    const nextSlotUnlock = getNextPartySlotUnlock(partyCapacity);
+    const recruitCost = getRecruitCost(partyLength);
+    const hasOpenSlot = partyLength < partyCapacity;
+
+    return {
+        trainingCost,
+        fortificationCost,
+        nextSlotUnlock,
+        recruitCost,
+        canBuyTraining: gold.gte(trainingCost),
+        canBuyFortification: gold.gte(fortificationCost),
+        hasOpenSlot,
+        openSlotCount: Math.max(0, partyCapacity - partyLength),
+        canBuySlot: nextSlotUnlock
+            ? canUnlockPartySlot(partyCapacity, highestFloorCleared) && gold.gte(nextSlotUnlock.cost)
+            : false,
+        canRecruit: hasOpenSlot && gold.gte(recruitCost),
+    };
+};

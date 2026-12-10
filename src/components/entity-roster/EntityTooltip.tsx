@@ -1,4 +1,4 @@
-import { RatingGrid } from "@/components/game-ui/primitives";
+import { RatingGrid, SectionHeader } from "@/components/game-ui/primitives";
 import {
     getCombatRatingStatItems,
     getDerivedDetailStatItems,
@@ -28,9 +28,9 @@ export const EntityTooltip = ({
     >
         <div className="space-y-2">
             <div>
-                <p className="text-[9px] font-black uppercase tracking-[0.28em] text-violet-200/85">
+                <SectionHeader as="p" size="xs" tone="violet">
                     Combat Ratings
-                </p>
+                </SectionHeader>
                 <RatingGrid
                     items={getCombatRatingStatItems(entity, buildState)}
                     columns={2}
@@ -39,9 +39,9 @@ export const EntityTooltip = ({
                 />
             </div>
             <div>
-                <p className="text-[9px] font-black uppercase tracking-[0.28em] text-amber-200/85">
+                <SectionHeader as="p" size="xs" tone="amber">
                     Derived Detail
-                </p>
+                </SectionHeader>
                 <RatingGrid
                     items={getDerivedDetailStatItems(entity)}
                     columns={2}
@@ -51,9 +51,9 @@ export const EntityTooltip = ({
             </div>
             {!entity.isEnemy && buildProfile.passive ? (
                 <div className="border-t border-slate-800/80 pt-2">
-                    <p className="text-[9px] font-black uppercase tracking-[0.28em] text-emerald-200/80">
+                    <SectionHeader as="p" size="xs" tone="emerald">
                         Build
-                    </p>
+                    </SectionHeader>
                     <div className="mt-2 space-y-1">
                         <div className="rounded-md bg-slate-900/70 px-2 py-1">
                             <p className="text-slate-400">Passive</p>
@@ -87,9 +87,9 @@ export const EntityTooltip = ({
                 </div>
             ) : null}
             <div className="border-t border-slate-800/80 pt-2">
-                <p className="text-[9px] font-black uppercase tracking-[0.28em] text-cyan-200/80">
+                <SectionHeader as="p" size="xs" tone="cyan">
                     Resistances
-                </p>
+                </SectionHeader>
                 <RatingGrid
                     items={getResistanceStatItems(entity)}
                     columns={2}
@@ -99,9 +99,9 @@ export const EntityTooltip = ({
             </div>
             {entity.statusEffects.length > 0 && (
                 <div className="border-t border-slate-800/80 pt-2">
-                    <p className="text-[9px] font-black uppercase tracking-[0.28em] text-slate-300/70">
+                    <SectionHeader as="p" size="xs" tone="subtle">
                         Statuses
-                    </p>
+                    </SectionHeader>
                     <dl className="mt-2 grid grid-cols-1 gap-y-1">
                         {entity.statusEffects.map((statusEffect) => (
                             <div

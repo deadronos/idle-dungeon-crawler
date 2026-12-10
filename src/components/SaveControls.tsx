@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { Download, Upload } from "lucide-react";
 
+import { ActionButton } from "@/components/game-ui/primitives";
 import { useGameStore, useGameStoreApi } from "@/game/store/gameStore";
 import {
     deserializeGameState,
@@ -10,8 +11,6 @@ import {
     saveGameStateToStorage,
     serializeGameState,
 } from "@/game/store/persistence";
-
-import { Button } from "./ui/button";
 
 const STATUS_TIMEOUT_MS = 3_000;
 
@@ -94,14 +93,10 @@ export const SaveControls: React.FC = () => {
     return (
         <div className="flex flex-col items-end gap-2">
             <div className="flex flex-wrap items-center justify-end gap-2">
-                <Button
-                    type="button"
-                    variant="nav"
-                    onClick={handleExport}
-                >
+                <ActionButton variant="nav" onClick={handleExport}>
                     <Download className="size-4" />
                     Export Save
-                </Button>
+                </ActionButton>
                 <input
                     ref={fileInputRef}
                     id={inputId}
@@ -113,14 +108,13 @@ export const SaveControls: React.FC = () => {
                 <label htmlFor={inputId} className="sr-only">
                     Import save file
                 </label>
-                <Button
-                    type="button"
+                <ActionButton
                     variant="nav"
                     onClick={() => fileInputRef.current?.click()}
                 >
                     <Upload className="size-4" />
                     Import Save
-                </Button>
+                </ActionButton>
             </div>
             <div
                 role="status"
