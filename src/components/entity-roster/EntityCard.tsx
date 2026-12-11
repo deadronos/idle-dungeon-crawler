@@ -25,6 +25,7 @@ interface EntityCardProps {
   buildState: HeroBuildState;
   combatEvents: CombatEvent[];
   alignRight?: boolean;
+  isHighlighted?: boolean;
   onRetire: (entityId: string) => void;
 }
 
@@ -33,6 +34,7 @@ export const EntityCard = memo(function EntityCard({
   buildState,
   combatEvents,
   alignRight,
+  isHighlighted = false,
   onRetire,
 }: EntityCardProps) {
   // Memoize expensive calculations to prevent unnecessary re-renders
@@ -65,7 +67,13 @@ export const EntityCard = memo(function EntityCard({
 
   return (
     <Card
-      className={`relative hover:z-40 focus-within:z-40 shrink-0 snap-start overflow-visible border-slate-700/60 bg-slate-800/45 transition-all ${entity.currentHp.lte(0) ? "opacity-50 grayscale" : "hover:border-slate-500/80 shadow-md"}`}
+      data-entity-id={entity.id}
+      data-highlighted={isHighlighted ? "true" : undefined}
+      className={`relative hover:z-40 focus-within:z-40 shrink-0 snap-start overflow-visible transition-all ${
+        isHighlighted
+          ? "border-amber-400/80 bg-slate-800/85 ring-2 ring-amber-400/75 shadow-[0_0_20px_rgba(251,191,36,0.28)]"
+          : "border-slate-700/60 bg-slate-800/45"
+      } ${entity.currentHp.lte(0) ? "opacity-50 grayscale" : "hover:border-slate-500/80 shadow-md"}`}
     >
       <div className="p-3 space-y-2.5">
         <div className={`flex justify-between items-start gap-2 ${alignRight ? "flex-row-reverse" : ""}`}>

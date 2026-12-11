@@ -21,6 +21,9 @@ interface BattleArenaProps {
     primaryEnemy: Entity | undefined;
     hasLivingEnemy: boolean;
     primaryEnemyLabel: string | null;
+    focusedEntityId?: string | null;
+    onHoverEntity?: (entityId: string | null) => void;
+    onSelectEntity?: (entityId: string) => void;
 }
 
 const POPUP_TONE_CLASSES: Record<FighterPopupCue["tone"], string> = {
@@ -184,8 +187,11 @@ interface ArenaFighterProps {
     index: number;
     sideCount: number;
     isEnemy: boolean;
+    isFocused: boolean;
     motion: FighterMotionCue | undefined;
     popups: FighterPopupCue[];
+    onHoverEntity?: (entityId: string | null) => void;
+    onSelectEntity?: (entityId: string) => void;
 }
 
 const ArenaFighter: React.FC<ArenaFighterProps> = ({
@@ -193,8 +199,11 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({
     index,
     sideCount,
     isEnemy,
+    isFocused,
     motion,
     popups,
+    onHoverEntity,
+    onSelectEntity,
 }) => {
     const isDead = entity.currentHp.lte(0);
     const hpRatio = entity.maxHp.lte(0) ? 0 : entity.currentHp.dividedBy(entity.maxHp).toNumber();
@@ -223,11 +232,27 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({
             : "h-24 w-24 sm:h-30 sm:w-30 drop-shadow-[0_10px_20px_rgba(0,0,0,0.85)]";
 
     return (
-        <div
+        <button
+            type="button"
             data-testid={`arena-fighter-${entity.id}`}
             data-motion={motion?.kind ?? "idle"}
+            data-focused={isFocused ? "true" : undefined}
+            aria-label={`Inspect ${entity.name}`}
+            onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") {
+                    onHoverEntity?.(entity.id);
+                }
+            }}
+            onPointerLeave={(event) => {
+                if (event.pointerType === "mouse") {
+                    onHoverEntity?.(null);
+                }
+            }}
+            onFocus={() => onHoverEntity?.(entity.id)}
+            onBlur={() => onHoverEntity?.(null)}
+            onClick={() => onSelectEntity?.(entity.id)}
             className={cn(
-                "relative flex flex-col items-center transition-opacity duration-300",
+                "group relative flex cursor-pointer flex-col items-center rounded-xl border-0 bg-transparent p-1 text-left transition-[opacity,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 touch-manipulation",
                 formationShiftClass,
                 isDead && "opacity-35 grayscale",
             )}
@@ -285,11 +310,14 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({
                 />
             </div>
 
-            {/* Ground contact shadow */}
+            {/* Ground contact shadow + subtle selection ring */}
             <div
                 aria-hidden="true"
                 className={cn(
-                    "-mt-1.5 rounded-full bg-black/70 blur-[3px]",
+                    "-mt-1.5 rounded-full transition-all duration-200",
+                    isFocused
+                        ? "bg-amber-400/45 ring-2 ring-amber-300/80 blur-[1px]"
+                        : "bg-black/70 blur-[3px] group-hover:bg-amber-400/25",
                     isBoss ? "h-3 w-24" : compactFormation ? "h-2 w-14 sm:w-16" : "h-2.5 w-16 sm:w-20",
                 )}
             />
@@ -309,7 +337,7 @@ const ArenaFighter: React.FC<ArenaFighterProps> = ({
                     />
                 </div>
             </div>
-        </div>
+        </button>
     );
 };
 
@@ -320,6 +348,9 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
     primaryEnemy,
     hasLivingEnemy,
     primaryEnemyLabel,
+    focusedEntityId,
+    onHoverEntity,
+    onSelectEntity,
 }) => {
     const [animationsEnabled, setAnimationsEnabled] = useState(true);
     const { motionsByEntityId, vfxCues, popups, critShakeKey, triggerDemoClash } =
@@ -415,8 +446,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                             index={index}
                             sideCount={party.length}
                             isEnemy={false}
+                            isFocused={focusedEntityId === hero.id}
                             motion={motionsByEntityId[hero.id]}
                             popups={popups.filter((popup) => popup.targetId === hero.id)}
+                            onHoverEntity={onHoverEntity}
+                            onSelectEntity={onSelectEntity}
                         />
                     ))}
                 </div>
@@ -441,8 +475,11 @@ export const BattleArena: React.FC<BattleArenaProps> = ({
                             index={index}
                             sideCount={enemies.length}
                             isEnemy={true}
+                            isFocused={focusedEntityId === enemy.id}
                             motion={motionsByEntityId[enemy.id]}
                             popups={popups.filter((popup) => popup.targetId === enemy.id)}
+                            onHoverEntity={onHoverEntity}
+                            onSelectEntity={onSelectEntity}
                         />
                     ))}
                 </div>

@@ -88,6 +88,19 @@ export const MainGameView: React.FC = () => {
     const nextFloor = useGameStore((state) => state.nextFloor);
     const toggleAutoFight = useGameStore((state) => state.toggleAutoFight);
     const toggleAutoAdvance = useGameStore((state) => state.toggleAutoAdvance);
+    const [hoveredEntityId, setHoveredEntityId] = React.useState<string | null>(null);
+    const [selectedEntityId, setSelectedEntityId] = React.useState<string | null>(null);
+
+    const focusedEntityId = hoveredEntityId ?? selectedEntityId;
+    const handleSelectEntity = React.useCallback((entityId: string) => {
+        setSelectedEntityId((prev) => {
+            if (prev === entityId) {
+                setHoveredEntityId((hovered) => (hovered === entityId ? null : hovered));
+                return null;
+            }
+            return entityId;
+        });
+    }, []);
 
     const hasLivingEnemy = enemies.some((enemy) => enemy.currentHp.gt(0));
     const primaryEnemy = enemies.find((enemy) => enemy.currentHp.gt(0)) ?? enemies[0];
@@ -123,7 +136,12 @@ export const MainGameView: React.FC = () => {
     return (
         <DungeonBackdrop variant="dungeon">
             <div className="flex w-full h-full min-h-0 p-3.5 sm:p-5 xl:p-6 gap-4 sm:gap-5 xl:gap-6 justify-between items-stretch flex-wrap lg:flex-nowrap overflow-y-auto lg:overflow-y-hidden">
-                <EntityRoster title="The Party" entities={party} className="order-first lg:order-none" />
+                <EntityRoster
+                    title="The Party"
+                    entities={party}
+                    focusedEntityId={focusedEntityId}
+                    className="order-first lg:order-none"
+                />
 
                 <div className="flex-1 lg:flex-2 min-w-0 w-full lg:w-auto lg:min-w-[360px] min-h-0 flex flex-col items-center relative lg:order-none gap-3.5 lg:gap-4">
                     {/* Unified Dungeon Command Bar (Floor + Run Behavior) */}
@@ -183,6 +201,9 @@ export const MainGameView: React.FC = () => {
                                 primaryEnemy={primaryEnemy}
                                 hasLivingEnemy={hasLivingEnemy}
                                 primaryEnemyLabel={primaryEnemyLabel}
+                                focusedEntityId={focusedEntityId}
+                                onHoverEntity={setHoveredEntityId}
+                                onSelectEntity={handleSelectEntity}
                             />
                         </PanelSurface>
 
@@ -190,7 +211,12 @@ export const MainGameView: React.FC = () => {
                     </div>
                 </div>
 
-                <EntityRoster title="Enemies" entities={enemies} alignRight={true} />
+                <EntityRoster
+                    title="Enemies"
+                    entities={enemies}
+                    alignRight={true}
+                    focusedEntityId={focusedEntityId}
+                />
             </div>
         </DungeonBackdrop>
     );
