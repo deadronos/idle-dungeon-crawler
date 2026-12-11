@@ -1,9 +1,9 @@
 import Decimal from 'decimal.js';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { createEnemy, createStarterParty } from '@/game/entity';
+import { createEnemy, createHero, createStarterParty } from '@/game/entity';
 import { GameProvider } from '@/game/gameState';
 
 import { MainGameView } from './MainGameView';
@@ -85,5 +85,56 @@ describe('MainGameView', () => {
 
     expect(screen.getAllByText(new RegExp(casterEnemy.name, 'i')).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/fire caster/i).length).toBeGreaterThan(0);
+  });
+
+  it('scrolls and highlights the matching roster card when hovering or clicking a fighter in the battle arena', async () => {
+    const user = userEvent.setup();
+    const scrollToSpy = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
+      configurable: true,
+      writable: true,
+      value: scrollToSpy,
+    });
+
+    const party = [
+      ...createStarterParty('Ayla', 'Warrior'),
+      createHero('hero_2', 'Lyra', 'Cleric'),
+    ];
+    const enemy = createEnemy(3, 'enemy_1');
+
+    render(
+      <GameProvider
+        initialState={{
+          party,
+          enemies: [enemy],
+          combatLog: [],
+        }}
+      >
+        <MainGameView />
+      </GameProvider>,
+    );
+
+    const lyraFighter = screen.getByTestId('arena-fighter-hero_2');
+    const lyraCard = document.querySelector('[data-entity-id="hero_2"]');
+    expect(lyraCard).not.toBeNull();
+
+    // Hover highlights & scrolls the left party list
+    await user.hover(lyraFighter);
+    expect(lyraCard).toHaveAttribute('data-highlighted', 'true');
+    expect(scrollToSpy).toHaveBeenCalled();
+
+    // Unhover clears hover highlight
+    await user.unhover(lyraFighter);
+    expect(lyraCard).not.toHaveAttribute('data-highlighted');
+
+    // Click/tap pins selection & scrolls
+    scrollToSpy.mockClear();
+    await user.click(lyraFighter);
+    expect(lyraCard).toHaveAttribute('data-highlighted', 'true');
+    expect(scrollToSpy).toHaveBeenCalled();
+
+    // Clicking again toggles selection off
+    await user.click(lyraFighter);
+    expect(lyraCard).not.toHaveAttribute('data-highlighted');
   });
 });
